@@ -1,0 +1,3 @@
+#nullable enable
+Chirograph.Build.Tasks.GeneratedFile
+static Chirograph.Build.Tasks.GeneratedFile.Write(string! path, string! content) -> bool

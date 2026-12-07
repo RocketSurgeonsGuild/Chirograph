@@ -1,0 +1,35 @@
+#nullable enable
+Chirograph.Build.Tasks.ExpandOpenApiClientTemplate
+Chirograph.Build.Tasks.ExpandOpenApiClientTemplate.Blocks.get -> string![]!
+Chirograph.Build.Tasks.ExpandOpenApiClientTemplate.Blocks.set -> void
+Chirograph.Build.Tasks.ExpandOpenApiClientTemplate.ChirographVersion.get -> string!
+Chirograph.Build.Tasks.ExpandOpenApiClientTemplate.ChirographVersion.set -> void
+Chirograph.Build.Tasks.ExpandOpenApiClientTemplate.ClientName.get -> string!
+Chirograph.Build.Tasks.ExpandOpenApiClientTemplate.ClientName.set -> void
+Chirograph.Build.Tasks.ExpandOpenApiClientTemplate.ExpandOpenApiClientTemplate() -> void
+Chirograph.Build.Tasks.ExpandOpenApiClientTemplate.Namespace.get -> string!
+Chirograph.Build.Tasks.ExpandOpenApiClientTemplate.Namespace.set -> void
+Chirograph.Build.Tasks.ExpandOpenApiClientTemplate.OutputFile.get -> string!
+Chirograph.Build.Tasks.ExpandOpenApiClientTemplate.OutputFile.set -> void
+Chirograph.Build.Tasks.ExpandOpenApiClientTemplate.Template.get -> string!
+Chirograph.Build.Tasks.ExpandOpenApiClientTemplate.Template.set -> void
+Chirograph.Build.Tasks.WriteOpenApiClientSchema
+Chirograph.Build.Tasks.WriteOpenApiClientSchema.Authentication.get -> string!
+Chirograph.Build.Tasks.WriteOpenApiClientSchema.Authentication.set -> void
+Chirograph.Build.Tasks.WriteOpenApiClientSchema.ClientName.get -> string!
+Chirograph.Build.Tasks.WriteOpenApiClientSchema.ClientName.set -> void
+Chirograph.Build.Tasks.WriteOpenApiClientSchema.Generator.get -> string!
+Chirograph.Build.Tasks.WriteOpenApiClientSchema.Generator.set -> void
+Chirograph.Build.Tasks.WriteOpenApiClientSchema.Keys.get -> Microsoft.Build.Framework.ITaskItem![]!
+Chirograph.Build.Tasks.WriteOpenApiClientSchema.Keys.set -> void
+Chirograph.Build.Tasks.WriteOpenApiClientSchema.Methods.get -> Microsoft.Build.Framework.ITaskItem![]!
+Chirograph.Build.Tasks.WriteOpenApiClientSchema.Methods.set -> void
+Chirograph.Build.Tasks.WriteOpenApiClientSchema.OutputFile.get -> string!
+Chirograph.Build.Tasks.WriteOpenApiClientSchema.OutputFile.set -> void
+Chirograph.Build.Tasks.WriteOpenApiClientSchema.Resilience.get -> bool
+Chirograph.Build.Tasks.WriteOpenApiClientSchema.Resilience.set -> void
+Chirograph.Build.Tasks.WriteOpenApiClientSchema.ServiceDiscovery.get -> bool
+Chirograph.Build.Tasks.WriteOpenApiClientSchema.ServiceDiscovery.set -> void
+Chirograph.Build.Tasks.WriteOpenApiClientSchema.WriteOpenApiClientSchema() -> void
+override Chirograph.Build.Tasks.ExpandOpenApiClientTemplate.Execute() -> bool
+override Chirograph.Build.Tasks.WriteOpenApiClientSchema.Execute() -> bool
