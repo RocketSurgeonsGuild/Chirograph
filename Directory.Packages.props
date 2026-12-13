@@ -24,9 +24,9 @@
         The generator tools Chirograph downloads (PackageDownload) and the runtime packages their clients need. Chirograph's pack
         writes these versions into Sdk/Packages.props. Renovate moves them as one group ("openapi generators").
     -->
-    <PackageVersion Include="Microsoft.OpenApi.Kiota" Version="1.38.0" />
-    <PackageVersion Include="Microsoft.Kiota.Bundle" Version="2.1.6" />
-    <PackageVersion Include="Refitter" Version="2.3.1" />
+    <PackageVersion Include="Microsoft.OpenApi.Kiota" Version="1.39.0" />
+    <PackageVersion Include="Microsoft.Kiota.Bundle" Version="2.2.0" />
+    <PackageVersion Include="Refitter" Version="2.4.5" />
     <PackageVersion Include="Refit.HttpClientFactory" Version="16.4.0" />
     <!-- Added for a client whose Authentication metadata declares ClientCredentials. Only 4.x: its API differs from 3.x. -->
     <PackageVersion Include="Duende.AccessTokenManagement" Version="4.3.0" />
