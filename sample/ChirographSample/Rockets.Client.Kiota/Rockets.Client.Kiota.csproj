@@ -6,7 +6,7 @@
     Chirograph adds the package references the generated code needs (Microsoft.Kiota.Bundle, Microsoft.Extensions.Http).
 -->
 <Project Sdk="Microsoft.NET.Sdk">
-  <Sdk Name="Chirograph" Version="0.0.0-sample" />
+  <Sdk Name="Chirograph" Version="0.1.4" />
   <ItemGroup>
     <OpenApiClient Include="../Rockets.Api/Rockets.Api.csproj" Generator="Kiota" ClientName="RocketsClient" Namespace="Rockets.Client.Kiota" />
   </ItemGroup>

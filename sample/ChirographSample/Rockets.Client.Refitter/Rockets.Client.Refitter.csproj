@@ -6,7 +6,7 @@
     Rockets.Client.Refitter. Chirograph adds the package reference the generated code needs (Refit.HttpClientFactory).
 -->
 <Project Sdk="Microsoft.NET.Sdk">
-  <Sdk Name="Chirograph" Version="0.0.0-sample" />
+  <Sdk Name="Chirograph" Version="0.1.4" />
   <ItemGroup>
     <OpenApiClient Include="rockets.json" Generator="Refitter" ClientName="RocketsRefitClient" Namespace="Rockets.Client.Refitter" />
   </ItemGroup>
