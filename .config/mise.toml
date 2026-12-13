@@ -6,7 +6,7 @@ dotnet = [
 ]
 "github:microsoft/apm" = { version = "v0.36.0", bin = "apm" }
 "github:eljulians/skillfile" = { version = "v1.9.2", bin = "skillfile" }
-hk = "2.13.0"
+hk = "2.16.0"
 pkl = "0.33.1"
 node = "26.13.1"
 actionlint = "1.7.12"
