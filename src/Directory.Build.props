@@ -2,6 +2,8 @@
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
   <PropertyGroup>
     <IsPackable>true</IsPackable>
+    <!-- Packed packages ask for the first release of each dependency's major version (11.0.1 becomes 11.0.0), not the patch this repository builds against: Rocket.Surgery.Sdk rewrites the nuspec after Pack (common/DependencyFloor.targets). -->
+    <RocketSurgeryDependencyFloor>true</RocketSurgeryDependencyFloor>
     <!-- Default local/dev/test packs to the local feed; CI's build pipeline passes its own
          PackageOutputPath (artifacts/nuget, GitVersion-numbered) as a global property, which
          always wins over this plain assignment regardless of the condition below. -->
