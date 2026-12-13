@@ -36,9 +36,9 @@
   <ItemGroup Label="Tests">
     <PackageVersion Include="MSBuild.ProjectCreation" Version="20.0.1" />
     <!-- The MSBuild packages Chirograph.Tests compiles against (MSBuild.ProjectCreation brings Microsoft.Build); keep all three on one version. -->
-    <PackageVersion Include="Microsoft.Build" Version="18.12.2" />
-    <PackageVersion Include="Microsoft.Build.Framework" Version="18.12.2" />
-    <PackageVersion Include="Microsoft.Build.Utilities.Core" Version="18.12.2" />
+    <PackageVersion Include="Microsoft.Build" Version="18.13.1" />
+    <PackageVersion Include="Microsoft.Build.Framework" Version="18.13.1" />
+    <PackageVersion Include="Microsoft.Build.Utilities.Core" Version="18.13.1" />
     <PackageVersion Include="MSBuild.StructuredLogger.Utils" Version="2.3.269" />
     <PackageVersion Include="NuGet.Packaging" Version="8.0.1" />
     <PackageVersion Include="Bogus" Version="35.6.5" />
