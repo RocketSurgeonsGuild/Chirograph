@@ -27,7 +27,7 @@
     <PackageVersion Include="Microsoft.OpenApi.Kiota" Version="1.39.0" />
     <PackageVersion Include="Microsoft.Kiota.Bundle" Version="2.2.0" />
     <PackageVersion Include="Refitter" Version="2.4.5" />
-    <PackageVersion Include="Refit.HttpClientFactory" Version="16.4.0" />
+    <PackageVersion Include="Refit.HttpClientFactory" Version="18.2.1" />
     <!-- Added for a client whose Authentication metadata declares ClientCredentials. Only 4.x: its API differs from 3.x. -->
     <PackageVersion Include="Duende.AccessTokenManagement" Version="4.3.0" />
     <!-- Added for a client whose Authentication metadata declares Azure. -->
