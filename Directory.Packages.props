@@ -12,7 +12,7 @@
     <PackageVersion Include="Rocket.Surgery.ModularPipelines.Extensions" Version="0.2.4" />
     <!-- The build host references the published Dovetail and Specular generators directly, as Rocket.Surgery.ModularPipelines.Extensions requires; they write ConfigureDovetail and the module scan into it. -->
     <PackageVersion Include="Joinery.Dovetail.ModularPipelines" Version="0.5.3" />
-    <PackageVersion Include="Specular" Version="0.4.1" />
+    <PackageVersion Include="Specular" Version="0.5.0" />
     <!-- ModularPipelines 4 targets net11.0 only. -->
     <PackageVersion Include="ModularPipelines" Version="4.0.0" />
     <PackageVersion Include="Sourcy.DotNet" Version="1.1.1" />
