@@ -34,7 +34,7 @@
     <PackageVersion Include="Azure.Identity" Version="1.21.0" />
   </ItemGroup>
   <ItemGroup Label="Tests">
-    <PackageVersion Include="MSBuild.ProjectCreation" Version="20.0.0" />
+    <PackageVersion Include="MSBuild.ProjectCreation" Version="20.0.1" />
     <!-- The MSBuild packages Chirograph.Tests compiles against (MSBuild.ProjectCreation brings Microsoft.Build); keep all three on one version. -->
     <PackageVersion Include="Microsoft.Build" Version="18.12.2" />
     <PackageVersion Include="Microsoft.Build.Framework" Version="18.12.2" />
