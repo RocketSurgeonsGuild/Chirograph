@@ -52,6 +52,12 @@
       "allowedVersions": "<11.0.0"
     },
     {
+      "description": "The sample builds against the SDK packed from src/** at 0.0.0-sample (mise run sample:pack), from its own local feed: that version is a placeholder, never a published one",
+      "matchPackageNames": ["Chirograph"],
+      "matchCurrentValue": "0.0.0-sample",
+      "enabled": false
+    },
+    {
       "matchCategories": ["js"],
       "automerge": true,
       "labels": [":truck: private-dependencies"]
