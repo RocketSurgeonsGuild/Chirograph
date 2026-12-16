@@ -42,20 +42,23 @@ public class IncrementalTests(string targetFramework) : LoggerTest<TestRecord>(T
     }
 
     /// <summary>
-    /// A client is generated again when one of its settings changes: its generator, its namespace, its options or the version of its tool.
-    /// Its <c>Include</c> naming another document of the same content changes nothing: the client is generated from the content.
+    /// A client is generated again when one of its settings changes: its generator, its namespace, its options, Refitter's optional
+    /// parameters (from a Refitter client) or the version of its tool. Its <c>Include</c> naming another document of the same content
+    /// changes nothing: the client is generated from the content.
     /// </summary>
     [Test]
     [Arguments("Generator")]
     [Arguments("Namespace")]
     [Arguments("Options")]
+    [Arguments("OptionalParameters")]
     [Arguments("ToolVersion")]
     [Arguments("Include")]
     public async Task Should_Generate_A_Client_Again_Only_When_Its_Settings_Change(string setting)
     {
+        var initial = setting == "OptionalParameters" ? Generator.Refitter : Generator.Kiota;
         using var project = new SdkTestProject(targetFramework);
         project
-           .AddProject("lib/lib.csproj", project.CreateConsumer("Library").OpenApiClient(Generator.Kiota, "rockets.json"))
+           .AddProject("lib/lib.csproj", project.CreateConsumer("Library").OpenApiClient(initial, "rockets.json"))
            .AddFile("lib/rockets.json", RocketsApi.Document)
            .AddFile("lib/copy.json", RocketsApi.Document);
 
@@ -65,6 +68,7 @@ public class IncrementalTests(string targetFramework) : LoggerTest<TestRecord>(T
             "Generator" => (Generator.Refitter, "rockets.json", null, ""),
             "Namespace" => (Generator.Kiota, "rockets.json", new Dictionary<string, string?> { ["Namespace"] = "Throwaway.Other" }, ""),
             "Options" => (Generator.Kiota, "rockets.json", new Dictionary<string, string?> { ["Options"] = "--backing-store" }, ""),
+            "OptionalParameters" => (Generator.Refitter, "rockets.json", new Dictionary<string, string?> { ["OptionalParameters"] = "true" }, ""),
             "ToolVersion" => (Generator.Kiota, "rockets.json", null, "-p:ChirographKiotaVersion=1.37.0"),
             "Include" => (Generator.Kiota, "copy.json", null, ""),
             _ => throw new ArgumentOutOfRangeException(nameof(setting), setting, null),

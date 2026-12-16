@@ -6,6 +6,7 @@
     Generator: Kiota,
     Kind: File,
     Namespace: Throwaway.Clients,
+    OptionalParameters: false,
     ServiceDiscovery: true,
     _ChirographOpenApiClientSchema: true
   },
@@ -16,6 +17,7 @@
     Generator: Refitter,
     Kind: File,
     Namespace: Throwaway.Clients,
+    OptionalParameters: false,
     ServiceDiscovery: true,
     _ChirographOpenApiClientSchema: true
   }
