@@ -22,6 +22,7 @@
     ChirographKiotaBundleVersion: {pin: Microsoft.Kiota.Bundle},
     ChirographKiotaVersion: {pin: Microsoft.OpenApi.Kiota},
     ChirographMicrosoftExtensionsHttpVersion: {pin: Microsoft.Extensions.Http},
+    ChirographOptionalParameters: false,
     ChirographRefitterVersion: 2.3.0,
     ChirographRefitVersion: 15.0.0,
     ChirographServiceDiscovery: true,

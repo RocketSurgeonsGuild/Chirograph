@@ -1,0 +1,1 @@
+﻿Task<string> ListRockets([Query] string serialNumber, [Header("If-None-Match")] string if_None_Match, CancellationToken cancellationToken = default);

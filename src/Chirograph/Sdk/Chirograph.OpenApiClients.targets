@@ -32,6 +32,8 @@
         - ServiceDiscovery: false to leave service discovery out of the client's registration when the project references
           Microsoft.Extensions.ServiceDiscovery; ChirographServiceDiscovery sets it for every client (true by default). It never adds
           the package: true only keeps service discovery when the project references it.
+        - OptionalParameters: for a Refitter client, true to make each parameter the document doesn't require an optional argument of its
+          method (Refitter's optionalParameters); ChirographOptionalParameters sets it for every client (false by default).
 
       Each generator is a .NET tool package (Microsoft.OpenApi.Kiota, Refitter), which restore downloads (PackageDownload) and the build
       runs from the packages folder: nothing is installed, and a file source needs no network once the packages are restored. The packages
@@ -60,6 +62,8 @@
     <ChirographGenerateDovetailJoint Condition="'$(ChirographGenerateDovetailJoint)' == ''">true</ChirographGenerateDovetailJoint>
     <!-- the default of ServiceDiscovery: whether a client gets service discovery when the project references Microsoft.Extensions.ServiceDiscovery -->
     <ChirographServiceDiscovery Condition="'$(ChirographServiceDiscovery)' == ''">true</ChirographServiceDiscovery>
+    <!-- the default of OptionalParameters: whether a Refitter client's optional parameters are optional arguments -->
+    <ChirographOptionalParameters Condition="'$(ChirographOptionalParameters)' == ''">false</ChirographOptionalParameters>
 
     <!--
         A clients folder the project sets can be in the project: left out of its default items, so the generated code isn't compiled
@@ -124,6 +128,7 @@
       <Kind Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(Identity)', '(?i)^https?://'))">Url</Kind>
       <Namespace Condition="'%(_ChirographOpenApiClient.Namespace)' == ''">$(RootNamespace)</Namespace>
       <ServiceDiscovery Condition="'%(_ChirographOpenApiClient.ServiceDiscovery)' == ''">$(ChirographServiceDiscovery)</ServiceDiscovery>
+      <OptionalParameters Condition="'%(_ChirographOpenApiClient.OptionalParameters)' == ''">$(ChirographOptionalParameters)</OptionalParameters>
       <ClientNameIsValid>$([System.Text.RegularExpressions.Regex]::IsMatch('%(ClientName)', '^[A-Za-z_][A-Za-z0-9_]*$'))</ClientNameIsValid>
     </_ChirographOpenApiClient>
 
@@ -267,6 +272,9 @@
         <GeneratedOptionsFile>%(_ChirographOpenApiClient.ClientDirectory)%(_ChirographOpenApiClient.ClientName)Options.g.cs</GeneratedOptionsFile>
         <StampFile>%(_ChirographOpenApiClient.ClientDirectory)generated.stamp</StampFile>
         <RefitterSettingsFile>%(_ChirographOpenApiClient.ClientDirectory)%(_ChirographOpenApiClient.ClientName).refitter</RefitterSettingsFile>
+        <!-- a JSON boolean for Refitter's settings file, and nothing for Kiota, so the setting never generates a Kiota client again -->
+        <RefitterOptionalParameters Condition="'%(_ChirographOpenApiClient.Generator)' == 'Refitter'">false</RefitterOptionalParameters>
+        <RefitterOptionalParameters Condition="'%(_ChirographOpenApiClient.Generator)' == 'Refitter' and '%(_ChirographOpenApiClient.OptionalParameters)' == 'true'">true</RefitterOptionalParameters>
         <Document>%(_ChirographOpenApiClient.ClientDirectory)openapi%(_ChirographOpenApiClient.DocumentExtension)</Document>
         <DownloadedDocument>%(_ChirographOpenApiClient.ClientDirectory)download/openapi%(_ChirographOpenApiClient.DocumentExtension)</DownloadedDocument>
       </_ChirographOpenApiClient>
@@ -481,14 +489,14 @@
   <Target Name="_ChirographWriteOpenApiClientSettings" DependsOnTargets="_ChirographFindOpenApiTools;ResolveAssemblyReferences">
     <WriteLinesToFile
       File="%(_ChirographOpenApiClient.SettingsFile)"
-      Lines="Generator=%(_ChirographOpenApiClient.Generator);Version=%(_ChirographOpenApiClient.ToolVersion);ClientName=%(_ChirographOpenApiClient.ClientName);Namespace=%(_ChirographOpenApiClient.Namespace);Options=$([MSBuild]::Escape('%(_ChirographOpenApiClient.Options)'))"
+      Lines="Generator=%(_ChirographOpenApiClient.Generator);Version=%(_ChirographOpenApiClient.ToolVersion);ClientName=%(_ChirographOpenApiClient.ClientName);Namespace=%(_ChirographOpenApiClient.Namespace);OptionalParameters=%(_ChirographOpenApiClient.RefitterOptionalParameters);Options=$([MSBuild]::Escape('%(_ChirographOpenApiClient.Options)'))"
       Overwrite="true"
       WriteOnlyWhenDifferent="true"
     />
     <WriteLinesToFile
       Condition="'%(_ChirographOpenApiClient.Generator)' == 'Refitter'"
       File="%(_ChirographOpenApiClient.RefitterSettingsFile)"
-      Lines="{ &quot;openApiPath&quot;: &quot;$([System.String]::Copy('%(_ChirographOpenApiClient.Document)').Replace('\', '/'))&quot;, &quot;namespace&quot;: &quot;%(_ChirographOpenApiClient.Namespace)&quot;, &quot;naming&quot;: { &quot;useOpenApiTitle&quot;: false, &quot;interfaceName&quot;: &quot;%(_ChirographOpenApiClient.ClientName)&quot; }, &quot;useCancellationTokens&quot;: true }"
+      Lines="{ &quot;openApiPath&quot;: &quot;$([System.String]::Copy('%(_ChirographOpenApiClient.Document)').Replace('\', '/'))&quot;, &quot;namespace&quot;: &quot;%(_ChirographOpenApiClient.Namespace)&quot;, &quot;naming&quot;: { &quot;useOpenApiTitle&quot;: false, &quot;interfaceName&quot;: &quot;%(_ChirographOpenApiClient.ClientName)&quot; }, &quot;useCancellationTokens&quot;: true, &quot;optionalParameters&quot;: %(_ChirographOpenApiClient.RefitterOptionalParameters) }"
       Overwrite="true"
       WriteOnlyWhenDifferent="true"
     />

@@ -505,6 +505,37 @@ public class OpenApiClientTests(string targetFramework) : LoggerTest<TestRecord>
     }
 
     /// <summary>
+    /// Build seam: <c>OptionalParameters</c>, or <c>ChirographOptionalParameters</c> for every client, writes Refitter's
+    /// <c>optionalParameters</c> into its settings file, so a parameter the document doesn't require (here an optional header and query
+    /// parameter) is an optional argument of the method. Without it the method takes every parameter, and the metadata wins over the
+    /// property. The result is the method's declaration.
+    /// </summary>
+    [Test]
+    [Arguments("Default", null, "")]
+    [Arguments("Metadata", "true", "")]
+    [Arguments("Property", null, "-p:ChirographOptionalParameters=true")]
+    [Arguments("MetadataOverProperty", "false", "-p:ChirographOptionalParameters=true")]
+    public async Task Should_Generate_Optional_Parameters_For_Refitter(string variant, string? optionalParameters, string arguments)
+    {
+        using var project = new SdkTestProject(targetFramework);
+        project
+           .AddProject(
+                "lib/lib.csproj",
+                project
+                   .CreateConsumer("Library")
+                   .OpenApiClient(Generator.Refitter, "rockets.json", metadata: new Dictionary<string, string?> { ["OptionalParameters"] = optionalParameters })
+            )
+           .AddFile("lib/rockets.json", OptionalParametersDocument);
+
+        await project.Build("lib", arguments);
+        var client = await File.ReadAllLinesAsync(
+            Path.Combine(project.Directory, "lib", "obj", "Debug", targetFramework, "openapi", "RocketsClient", "generated", "RocketsClient.cs")
+        );
+
+        await project.VerifyResult(client.Single(z => z.Contains(" ListRockets(", StringComparison.Ordinal)).Trim(), variant);
+    }
+
+    /// <summary>
     /// Build seam: a client without <c>Namespace</c> is generated, and registered, in <c>$(RootNamespace)</c>.
     /// </summary>
     [Test]
@@ -873,6 +904,26 @@ public class OpenApiClientTests(string targetFramework) : LoggerTest<TestRecord>
 
         await project.VerifyResult(output);
     }
+
+    /// <summary>A document with one operation, ListRockets, whose header and query parameter are both optional.</summary>
+    private const string OptionalParametersDocument = """
+        {
+          "openapi": "3.1.1",
+          "info": { "title": "Rockets", "version": "1.0.0" },
+          "paths": {
+            "/rockets": {
+              "get": {
+                "operationId": "ListRockets",
+                "parameters": [
+                  { "name": "If-None-Match", "in": "header", "required": false, "schema": { "type": "string" } },
+                  { "name": "serialNumber", "in": "query", "required": false, "schema": { "type": "string" } }
+                ],
+                "responses": { "200": { "description": "OK", "content": { "application/json": { "schema": { "type": "string" } } } } }
+              }
+            }
+          }
+        }
+        """;
 
     /// <summary>Where a document comes from.</summary>
     public enum Source

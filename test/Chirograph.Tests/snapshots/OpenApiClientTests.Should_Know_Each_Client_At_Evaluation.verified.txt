@@ -5,6 +5,7 @@
     Generator: Kiota,
     Kind: Project,
     Namespace: app,
+    OptionalParameters: false,
     ServiceDiscovery: true
   },
   HTTPS://EXAMPLE.COM/OPENAPI.JSON: {
@@ -13,6 +14,7 @@
     Generator: Kiota,
     Kind: Url,
     Namespace: Throwaway.Clients,
+    OptionalParameters: false,
     ServiceDiscovery: true
   },
   https://example.com/openapi.json: {
@@ -21,6 +23,7 @@
     Generator: Refitter,
     Kind: Url,
     Namespace: app,
+    OptionalParameters: false,
     ServiceDiscovery: true
   },
   rockets.json: {
@@ -29,6 +32,7 @@
     Generator: Kiota,
     Kind: File,
     Namespace: Throwaway.Clients,
+    OptionalParameters: false,
     ServiceDiscovery: true
   }
 }

@@ -8,6 +8,7 @@
       Generator: Refitter,
       Kind: File,
       Namespace: app,
+      OptionalParameters: false,
       ServiceDiscovery: true
     },
     Chirograph.RocketsClient: {
@@ -18,6 +19,7 @@
       Generator: Kiota,
       Kind: File,
       Namespace: Throwaway.Clients,
+      OptionalParameters: false,
       ServiceDiscovery: true
     }
   },
@@ -53,6 +55,7 @@
     ChirographKiotaBundleVersion: {pin: Microsoft.Kiota.Bundle},
     ChirographKiotaVersion: {pin: Microsoft.OpenApi.Kiota},
     ChirographMicrosoftExtensionsHttpVersion: {pin: Microsoft.Extensions.Http},
+    ChirographOptionalParameters: false,
     ChirographRefitterVersion: {pin: Refitter},
     ChirographRefitVersion: {pin: Refit.HttpClientFactory},
     ChirographServiceDiscovery: true,
