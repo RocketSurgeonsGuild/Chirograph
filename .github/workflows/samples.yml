@@ -137,17 +137,39 @@ jobs:
 
     # The one check the main ruleset requires: the legs report as their OS names, and are skipped when nothing the sample
     # builds from changed. Passes when every leg passed or all were skipped; fails when any leg failed or was cancelled.
+    # A leg GitHub never gave a runner is the exception: macOS arm64 runners are short on capacity, and a job no runner
+    # acquires is cancelled after 15 minutes with no steps. That leg is a warning, as long as another leg ran and passed.
     samples:
         needs:
             - changes
             - sample
         if: always()
         runs-on: ubuntu-latest
+        permissions:
+            actions: read
         steps:
             - name: ✅ Check the sample legs
               env:
                   CHANGES: ${{ needs.changes.result }}
                   SAMPLE: ${{ needs.sample.result }}
+                  GH_TOKEN: ${{ github.token }}
               run: |
                   echo "changes: $CHANGES, sample: $SAMPLE"
-                  [ "$CHANGES" = success ] && { [ "$SAMPLE" = success ] || [ "$SAMPLE" = skipped ]; }
+                  [ "$CHANGES" = success ] || exit 1
+                  if [ "$SAMPLE" = success ] || [ "$SAMPLE" = skipped ]; then exit 0; fi
+                  legs="$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs" \
+                      --jq '.jobs[] | select(.name != "changes" and .name != "samples") | [.name, .conclusion, (.steps | length)] | @tsv')"
+                  failed=0
+                  passed=0
+                  while IFS=$'\t' read -r name conclusion steps; do
+                      echo "$name: $conclusion ($steps steps)"
+                      if [ "$conclusion" = success ]; then
+                          passed=$((passed + 1))
+                      elif [ "$conclusion" = cancelled ] && [ "$steps" = 0 ]; then
+                          echo "::warning title=$name::No runner picked up $name, so the sample didn't run there."
+                      else
+                          echo "::error title=$name::$name ended $conclusion."
+                          failed=1
+                      fi
+                  done <<< "$legs"
+                  [ "$failed" = 0 ] && [ "$passed" -gt 0 ]
