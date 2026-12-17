@@ -238,14 +238,14 @@ kiota generate --language CSharp --openapi <document> --class-name <ClientName> 
   --output <client folder>/generated --clean-output --exclude-backward-compatible --log-level Warning <Options>
 ```
 
-Refitter runs with a settings file Chirograph writes, `<ClientName>.refitter`, which sets the document, the namespace, the interface name (`useOpenApiTitle` off) and cancellation tokens on every method:
+Refitter runs with a settings file Chirograph writes, `<ClientName>.refitter`, which sets the document, the namespace, the interface name (`useOpenApiTitle` off), cancellation tokens on every method and, from the client’s `OptionalParameters`, whether the parameters the document doesn’t require are optional arguments (`optionalParameters`):
 
 ```sh
 refitter --settings-file <client folder>/<ClientName>.refitter --output <client folder>/generated/<ClientName>.cs \
   --no-logging --no-banner --simple-output <Options>
 ```
 
-`Options` goes last, so you can add to what Chirograph passes. Don’t change the output, the class or interface name or the namespace there: the registration expects them.
+`Options` goes last, so you can add to what Chirograph passes to Kiota. Don’t change the output, the class name or the namespace there: the registration expects them. Refitter ignores every option but `--output` and `--silent` when it is given a settings file, so `Options` changes little for a Refitter client: what Chirograph supports of Refitter’s settings is metadata of its own, such as `OptionalParameters`.
 
 ## Versions
 
@@ -1902,6 +1902,7 @@ Metadata the item doesn’t read is ignored without a warning, so a misspelt nam
 | `Options`             | no       |                                                            | More arguments for the generator: after `kiota generate …`, or after Refitter’s settings file. See [Generators](../../concepts/generators/#what-chirograph-passes).                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `Authentication`      | no       |                                                            | A `;`-separated list of the authentication methods the client may use beyond `None`, `ApiKey`, `Bearer` and `Basic`: `ClientCredentials`, which adds `Duende.AccessTokenManagement` and allows `ClientCredentials` and `PrivateKeyJwt`, and `Azure`, which adds `Azure.Identity` and allows `AzureDefault`, `AzureManagedIdentity`, `AzureWorkloadIdentity` and `AzureServicePrincipal`. An unknown value is [`CHIRO109`](../diagnostics/#chiro109). See [Client credentials](../../concepts/registration/#client-credentials), [Private key JWT](../../concepts/registration/#private-key-jwt) and [Azure](../../concepts/registration/#azure). |
 | `ServiceDiscovery`    | no       | `$(ChirographServiceDiscovery)`, which is `true`           | `false` leaves service discovery out of the client’s registration when the project references Microsoft.Extensions.ServiceDiscovery: its `BaseAddress` is then an absolute URI, as without the package. `true` never adds the package. Wins over the property. See [Service discovery](../../concepts/registration/#service-discovery).                                                                                                                                                                                                                                                                                                          |
+| `OptionalParameters`  | no       | `$(ChirographOptionalParameters)`, which is `false`        | Refitter only: `true` makes each parameter the document doesn’t require (a header or query parameter with `required: false`) an optional argument of its method, `null` by default, through Refitter’s `optionalParameters`. Without it the method takes every parameter, and a caller passes `null` for one it doesn’t send. Wins over the property.                                                                                                                                                                                                                                                                                            |
 
 `DocumentName` is ignored for a file or URL, and `DocumentCache` and `UpdateDocumentCache` for a file or server project.
 
@@ -1909,7 +1910,7 @@ Metadata the item doesn’t read is ignored without a warning, so a misspelt nam
 
 [Section titled “What changes when”](#what-changes-when)
 
-* Changing `Generator`, `ClientName`, `Namespace` or `Options` generates the client again on the next build. Changing `Authentication` or `ServiceDiscovery` only rewrites the registration and the options.
+* Changing `Generator`, `ClientName`, `Namespace` or `Options`, or a Refitter client’s `OptionalParameters`, generates the client again on the next build. Changing `Authentication` or `ServiceDiscovery` only rewrites the registration and the options.
 * Changing `Include` to another document of the same content changes nothing: the client is generated from the content, not the path.
 * Removing an item leaves its folder in `obj`, but its code is no longer compiled.
 
@@ -1928,6 +1929,7 @@ Set a property in the project file, a `Directory.Build.props`, or on the command
 | `ChirographUpdateOpenApiDocumentCache`         | `true`                              | The default of every client’s `UpdateDocumentCache`: whether a URL is downloaded again when its document is cached. See [Document cache](../../concepts/document-cache/#updating).                                                                   |
 | `ChirographGenerateDovetailJoint`              | `true`                              | Whether each client gets a Dovetail joint, with a Dovetail that can write it. See [With Dovetail](../../guides/with-dovetail/).                                                                                                                      |
 | `ChirographServiceDiscovery`                   | `true`                              | The default of every client’s `ServiceDiscovery`: `false` leaves service discovery out of the registrations when the project references Microsoft.Extensions.ServiceDiscovery. See [Service discovery](../../concepts/registration/#turning-it-off). |
+| `ChirographOptionalParameters`                 | `false`                             | The default of every Refitter client’s `OptionalParameters`: `true` makes the parameters a document doesn’t require optional arguments. See [`OpenApiClient`](../openapiclient/#metadata).                                                           |
 | `ChirographOptionarySchema`                    | `true`                              | Whether each client declares the schema of its `Clients:<ClientName>` section to Optionary. See [With Optionary](../../guides/with-optionary/).                                                                                                      |
 | `ChirographOpenApiClientsDirectory`            | `$(IntermediateOutputPath)openapi/` | The folder each client’s folder goes in, relative to the project. A folder inside the project is left out of its default items, so the code is compiled once.                                                                                        |
 | `ChirographKiotaVersion`                       | the packed version                  | The version of the `Microsoft.OpenApi.Kiota` tool.                                                                                                                                                                                                   |

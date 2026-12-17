@@ -133,12 +133,19 @@ packages, tool downloads and server references) and again when it builds.</p>
 <td><code dir="auto">$(ChirographServiceDiscovery)</code>, which is <code dir="auto">true</code></td>
 <td><code dir="auto">false</code> leaves service discovery out of the client’s registration when the project references Microsoft.Extensions.ServiceDiscovery: its <code dir="auto">BaseAddress</code> is then an absolute URI, as without the package. <code dir="auto">true</code> never adds the package. Wins over the property. See <a href="../../concepts/registration/#service-discovery">Service discovery</a>.</td>
 </tr>
+<tr>
+<td><code dir="auto">OptionalParameters</code></td>
+<td>no</td>
+<td><code dir="auto">$(ChirographOptionalParameters)</code>, which is <code dir="auto">false</code></td>
+<td>Refitter only: <code dir="auto">true</code> makes each parameter the document doesn’t require (a header or query parameter with <code dir="auto">required: false</code>) an optional argument of its method, <code dir="auto">null</code> by default, through Refitter’s <code dir="auto">optionalParameters</code>. Without it the method takes every parameter, and a caller passes <code dir="auto">null</code> for one it doesn’t send. Wins over the property.</td>
+</tr>
 </tbody>
 </table>
 <p><code dir="auto">DocumentName</code> is ignored for a file or URL, and <code dir="auto">DocumentCache</code> and <code dir="auto">UpdateDocumentCache</code> for a file or server project.</p>
 <div class="sl-heading-wrapper level-h2"><h2 id="what-changes-when">What changes when</h2><a class="sl-anchor-link" href="#what-changes-when"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “What changes when”</span></a></div>
 <ul>
-<li>Changing <code dir="auto">Generator</code>, <code dir="auto">ClientName</code>, <code dir="auto">Namespace</code> or <code dir="auto">Options</code> generates the client again on the next build. Changing
+<li>Changing <code dir="auto">Generator</code>, <code dir="auto">ClientName</code>, <code dir="auto">Namespace</code> or <code dir="auto">Options</code>, or a Refitter client’s <code dir="auto">OptionalParameters</code>, generates the client
+again on the next build. Changing
 <code dir="auto">Authentication</code> or <code dir="auto">ServiceDiscovery</code> only rewrites the registration and the options.</li>
 <li>Changing <code dir="auto">Include</code> to another document of the same content changes nothing: the client is generated from the content, not the
 path.</li>

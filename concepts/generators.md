@@ -47,15 +47,18 @@ kiota generate --language CSharp --openapi <document> --class-name <ClientName> 
 ```
 
 Refitter runs with a settings file Chirograph writes, `<ClientName>.refitter`, which sets the document, the namespace, the interface
-name (`useOpenApiTitle` off) and cancellation tokens on every method:
+name (`useOpenApiTitle` off), cancellation tokens on every method and, from the client's `OptionalParameters`, whether the parameters
+the document doesn't require are optional arguments (`optionalParameters`):
 
 ```sh
 refitter --settings-file <client folder>/<ClientName>.refitter --output <client folder>/generated/<ClientName>.cs \
   --no-logging --no-banner --simple-output <Options>
 ```
 
-`Options` goes last, so you can add to what Chirograph passes. Don't change the output, the class or interface name or the namespace
-there: the registration expects them.
+`Options` goes last, so you can add to what Chirograph passes to Kiota. Don't change the output, the class name or the namespace there:
+the registration expects them. Refitter ignores every option but `--output` and `--silent` when it is given a settings file, so
+`Options` changes little for a Refitter client: what Chirograph supports of Refitter's settings is metadata of its own, such as
+`OptionalParameters`.
 
 ## Versions
 
