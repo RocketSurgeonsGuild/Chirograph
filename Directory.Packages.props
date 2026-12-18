@@ -43,8 +43,8 @@
     <PackageVersion Include="NuGet.Packaging" Version="8.0.1" />
     <PackageVersion Include="Bogus" Version="35.6.5" />
     <PackageVersion Include="Rocket.Surgery.Extensions.Testing.TUnit" Version="11.0.3" />
-    <PackageVersion Include="TUnit" Version="1.95.3" />
-    <PackageVersion Include="TUnit.Mocks" Version="1.95.3" />
+    <PackageVersion Include="TUnit" Version="1.95.4" />
+    <PackageVersion Include="TUnit.Mocks" Version="1.95.4" />
     <PackageVersion Include="TUnit.Assertions.Should" Version="1.85.0-beta" />
     <PackageVersion Include="Verify.TUnit" Version="33.9.4" />
     <!-- Not a dependency of Chirograph: the tests register it as the token cache of a client-credentials client. -->
