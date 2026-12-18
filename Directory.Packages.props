@@ -46,7 +46,7 @@
     <PackageVersion Include="TUnit" Version="1.95.3" />
     <PackageVersion Include="TUnit.Mocks" Version="1.95.3" />
     <PackageVersion Include="TUnit.Assertions.Should" Version="1.85.0-beta" />
-    <PackageVersion Include="Verify.TUnit" Version="33.9.2" />
+    <PackageVersion Include="Verify.TUnit" Version="33.9.4" />
     <!-- Not a dependency of Chirograph: the tests register it as the token cache of a client-credentials client. -->
     <PackageVersion Include="ZiggyCreatures.FusionCache" Version="2.10.0" />
   </ItemGroup>
