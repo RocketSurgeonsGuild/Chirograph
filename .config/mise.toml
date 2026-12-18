@@ -8,7 +8,7 @@ dotnet = [
 "github:eljulians/skillfile" = { version = "v1.10.0", bin = "skillfile" }
 hk = "2.17.0"
 pkl = "0.33.1"
-node = "26.15.0"
+node = "26.15.1"
 actionlint = "1.7.12"
 biome = "2.5.2"
 
