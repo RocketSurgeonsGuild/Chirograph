@@ -14,7 +14,7 @@
     <PackageVersion Include="Joinery.Dovetail.ModularPipelines" Version="0.9.2" />
     <PackageVersion Include="Specular" Version="0.5.1" />
     <!-- ModularPipelines 4 targets net11.0 only. -->
-    <PackageVersion Include="ModularPipelines" Version="4.2.0" />
+    <PackageVersion Include="ModularPipelines" Version="4.2.1" />
     <PackageVersion Include="Sourcy.DotNet" Version="1.1.1" />
     <PackageVersion Include="Sourcy.Git" Version="1.1.1" />
     <PackageVersion Include="Microsoft.VisualStudio.SolutionPersistence" Version="1.0.52" />
