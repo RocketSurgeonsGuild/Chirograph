@@ -39,7 +39,7 @@
     <PackageVersion Include="Microsoft.Build" Version="18.13.1" />
     <PackageVersion Include="Microsoft.Build.Framework" Version="18.13.1" />
     <PackageVersion Include="Microsoft.Build.Utilities.Core" Version="18.13.1" />
-    <PackageVersion Include="MSBuild.StructuredLogger.Utils" Version="2.3.269" />
+    <PackageVersion Include="MSBuild.StructuredLogger.Utils" Version="2.3.285" />
     <PackageVersion Include="NuGet.Packaging" Version="8.0.1" />
     <PackageVersion Include="Bogus" Version="35.6.5" />
     <PackageVersion Include="Rocket.Surgery.Extensions.Testing.TUnit" Version="11.0.3" />
