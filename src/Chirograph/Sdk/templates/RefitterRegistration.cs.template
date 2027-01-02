@@ -5,6 +5,10 @@
 
 namespace __Namespace__;
 
+// The methods of Microsoft's HttpClientBuilderExtensions are called as extension methods: another package may have a class of that name in the
+// same namespace (StrawberryShake.Transport.Http has), and then the class can't be named (CS0433).
+using global::Microsoft.Extensions.DependencyInjection;
+
 /// <summary>
 ///     Registers <see cref="I__ClientName__" /> with <c>IHttpClientFactory</c>, as the Refit client Refit generates at build (no
 ///     reflection), configured from <c>Clients:__ClientName__</c>.
@@ -63,8 +67,7 @@ public static class __ClientName__ServiceCollectionExtensions
                 return configureRefitSettings is null ? settings : configureRefitSettings(provider, settings);
             }
         );
-        global::Microsoft.Extensions.DependencyInjection.HttpClientBuilderExtensions.ConfigureHttpClient(
-            builder,
+        builder.ConfigureHttpClient(
             static (global::System.IServiceProvider provider, global::System.Net.Http.HttpClient httpClient) =>
             {
                 var options = Options(provider);
@@ -86,8 +89,7 @@ public static class __ClientName__ServiceCollectionExtensions
         );
         // the client certificate (mutual TLS) goes on the primary handler the factory made, each time it is made: a
         // ConfigurePrimaryHttpMessageHandler that makes a new handler, on the builder this returns, replaces it, certificate included
-        global::Microsoft.Extensions.DependencyInjection.HttpClientBuilderExtensions.ConfigurePrimaryHttpMessageHandler(
-            builder,
+        builder.ConfigurePrimaryHttpMessageHandler(
             static (global::System.Net.Http.HttpMessageHandler handler, global::System.IServiceProvider provider) =>
                 global::__Namespace__.__ClientName__Certificate.Present(handler, Options(provider))
         );
@@ -99,8 +101,7 @@ public static class __ClientName__ServiceCollectionExtensions
             global::Microsoft.Extensions.DependencyInjection.ResilienceHttpClientBuilderExtensions.AddStandardResilienceHandler(builder),
             static (global::__Namespace__.__ClientName__Options options) => options.ResilienceOptions
         );
-        global::Microsoft.Extensions.DependencyInjection.HttpClientBuilderExtensions.ConfigureAdditionalHttpMessageHandlers(
-            builder,
+        builder.ConfigureAdditionalHttpMessageHandlers(
             static (global::System.Collections.Generic.IList<global::System.Net.Http.DelegatingHandler> handlers, global::System.IServiceProvider provider) =>
             {
                 var resilience = Options(provider).Resilience;
@@ -115,13 +116,11 @@ public static class __ClientName__ServiceCollectionExtensions
         //#endif
         // configured authentication: when Authentication isn't None, the handler that adds the credentials, after the handlers added so far
         // and before those added later (service discovery's among them, so the host check sees the address as configured)
-        global::Microsoft.Extensions.DependencyInjection.HttpClientBuilderExtensions.ConfigurePrimaryHttpMessageHandler(
-            builder,
+        builder.ConfigurePrimaryHttpMessageHandler(
             static (global::System.Net.Http.HttpMessageHandler handler, global::System.IServiceProvider provider) =>
                 global::__Namespace__.__ClientName__AuthenticationHandler.Prepare(handler, provider)
         );
-        global::Microsoft.Extensions.DependencyInjection.HttpClientBuilderExtensions.ConfigureAdditionalHttpMessageHandlers(
-            builder,
+        builder.ConfigureAdditionalHttpMessageHandlers(
             static (global::System.Collections.Generic.IList<global::System.Net.Http.DelegatingHandler> handlers, global::System.IServiceProvider _) =>
                 global::__Namespace__.__ClientName__AuthenticationHandler.Add(handlers)
         );
