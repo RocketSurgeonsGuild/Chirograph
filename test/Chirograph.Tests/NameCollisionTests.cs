@@ -23,7 +23,7 @@ public class NameCollisionTests(string targetFramework) : LoggerTest<TestRecord>
                  .CreateConsumer("Library")
                  .OpenApiClient(generator, "rockets.json", "RocketsClient")
                  .ItemPackageReference(StrawberryShakePackage, Config.CentralPackageVersion(StrawberryShakePackage, targetFramework))
-                  // StrawberryShake asks for the newest Microsoft.Extensions.Http on every framework, so the consumer names it
+                 // StrawberryShake asks for the newest Microsoft.Extensions.Http on every framework, so the consumer names it
                  .ItemPackageReference(HttpPackage, Config.CentralPackageVersion(HttpPackage, "net11.0"));
         project.AddProject("app/app.csproj", app).AddFile("app/rockets.json", RocketsApi.Document);
 
