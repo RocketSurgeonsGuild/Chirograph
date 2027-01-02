@@ -24,13 +24,13 @@ It shares everything with an `OpenApiClient` that doesn't depend on HTTP: the [s
 Corvus names the classes after the operations of the document. For an operation `publishRocketLaunched` that sends and an operation
 `receiveLaunchScheduled` that receives:
 
-| Type                                     | What it is                                                                                           |
-| ---------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `PublishRocketLaunchedProducer`          | `PublishRocketLaunchedAsync(payload, …)`, with the parameters of the channel's address as arguments. |
-| `ReceiveLaunchScheduledConsumer`         | `StartAsync()` subscribes and hands each message to the handler, `StopAsync()` ends it.              |
-| `IReceiveLaunchScheduledHandler`         | What the application implements: `HandleLaunchScheduledAsync(payload, cancellationToken)`.           |
+| Type                                       | What it is                                                                                           |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| `PublishRocketLaunchedProducer`            | `PublishRocketLaunchedAsync(payload, …)`, with the parameters of the channel's address as arguments. |
+| `ReceiveLaunchScheduledConsumer`           | `StartAsync()` subscribes and hands each message to the handler, `StopAsync()` ends it.              |
+| `IReceiveLaunchScheduledHandler`           | What the application implements: `HandleLaunchScheduledAsync(payload, cancellationToken)`.           |
 | `…WithDeliveryContextConsumer`, `…Handler` | The same consumer for a handler that settles each message itself.                                    |
-| `<Namespace>.Models.*`                   | The payloads, on `Corvus.Text.Json`.                                                                 |
+| `<Namespace>.Models.*`                     | The payloads, on `Corvus.Text.Json`.                                                                 |
 
 `Mode` chooses the side: `Producer`, `Consumer` or `Both`, the default. An operation id becomes the name of a class, so one with a
 dot or a hyphen in it gives code that doesn't compile.
