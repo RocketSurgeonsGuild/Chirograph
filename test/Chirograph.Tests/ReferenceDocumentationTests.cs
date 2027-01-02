@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 namespace Chirograph.Tests;
 
 /// <summary>
-/// The reference pages of the docs site list the <c>OpenApiClient</c> metadata, the properties, the target hooks and the diagnostic codes
+/// The reference pages of the docs site list the <c>OpenApiClient</c> and <c>AsyncApiClient</c> metadata, the properties, the target hooks and the diagnostic codes
 /// by hand. These tests read the SDK's files and fail when a page lists something the SDK doesn't read or raise, or misses something it
 /// does, as Dovetail's <c>DovetailItemDocumentationTests</c> does for its items.
 /// </summary>
@@ -11,6 +11,7 @@ public partial class ReferenceDocumentationTests() : LoggerTest<TestRecord>(Test
 {
     private const string OpenApiClientsTargets = "src/Chirograph/Sdk/Chirograph.OpenApiClients.targets";
     private const string ItemPage = "docs/src/content/docs/reference/openapiclient.md";
+    private const string AsyncApiItemPage = "docs/src/content/docs/reference/asyncapiclient.md";
     private const string PropertiesPage = "docs/src/content/docs/reference/properties.md";
     private const string DiagnosticsPage = "docs/src/content/docs/reference/diagnostics.md";
     private const string OptionaryPage = "docs/src/content/docs/guides/with-optionary.md";
@@ -19,7 +20,9 @@ public partial class ReferenceDocumentationTests() : LoggerTest<TestRecord>(Test
     /// <summary>
     /// The metadata a project can set: every metadata the targets read from <c>OpenApiClient</c> or its private copy
     /// <c>_ChirographOpenApiClient</c>, less the well-known metadata and the metadata the targets work out themselves (an element that
-    /// isn't only a default for an empty value). The comment at the top of the targets and the page's table both list them.
+    /// isn't only a default for an empty value). The comment at the top of the targets and the tables of the two item pages list them:
+    /// the <c>OpenApiClient</c> page all but <c>Mode</c>, which only an <c>AsyncApiClient</c> has, and the <c>AsyncApiClient</c> page
+    /// those it reads.
     /// </summary>
     [Test]
     public async Task Should_List_Exactly_The_Metadata_The_Targets_Read()
@@ -28,15 +31,20 @@ public partial class ReferenceDocumentationTests() : LoggerTest<TestRecord>(Test
 
         var computed = ComputedMetadata()
                       .Matches(targets)
-                      .Where(z => !z.Groups["condition"].Value.Contains($"'%(_ChirographOpenApiClient.{z.Groups["name"].Value})' == ''", StringComparison.Ordinal))
+                      .Where(z => !z.Groups["condition"].Value.Contains($"'%(_ChirographOpenApiClient.{z.Groups["name"].Value})' == ''", StringComparison.Ordinal)
+                               && !z.Groups["condition"].Value.Contains($"'%({z.Groups["name"].Value})' == ''", StringComparison.Ordinal))
                       .Select(z => z.Groups["name"].Value)
+                      // a project sets Generator, though the targets write another over it for an AsyncApiClient
+                      .Where(z => z != "Generator")
                       .ToHashSet(StringComparer.Ordinal);
+        // what the targets note on each item when they fold the two kinds into one: which kind it is, and what it declared
+        string[] noted = ["Api", "ApiName", "ItemName", "DeclaredGenerator"];
         string[] wellKnown = ["Identity", "FullPath", "Extension", "Filename"];
         var read = MetadataRead()
                   .Matches(targets)
                   .Select(z => z.Groups["name"].Value)
                   .Concat(AnyHaveMetadataValue().Matches(targets).Select(z => z.Groups["name"].Value))
-                  .Where(z => !wellKnown.Contains(z) && !computed.Contains(z))
+                  .Where(z => !wellKnown.Contains(z) && !computed.Contains(z) && !noted.Contains(z))
                   .Distinct()
                   .Order(StringComparer.Ordinal)
                   .ToArray();
@@ -45,10 +53,13 @@ public partial class ReferenceDocumentationTests() : LoggerTest<TestRecord>(Test
         var documentedInHeader = HeaderEntry().Matches(header).Select(z => z.Groups["name"].Value).Distinct().Order(StringComparer.Ordinal).ToArray();
         // Include is the source, and isn't read as metadata.
         var documentedInTable = TableRows(ItemPage, "Metadata").Where(z => z != "Include").Order(StringComparer.Ordinal).ToArray();
+        var documentedForAsyncApi = TableRows(AsyncApiItemPage, "Metadata").Where(z => z != "Include").Order(StringComparer.Ordinal).ToArray();
 
         await read.Should().NotBeEmpty();
         await documentedInHeader.Should().BeEquivalentTo(read, CollectionOrdering.Matching).Because($"the comment at the top of {OpenApiClientsTargets}");
-        await documentedInTable.Should().BeEquivalentTo(read, CollectionOrdering.Matching).Because($"the metadata table of {ItemPage}");
+        await documentedInTable.Should().BeEquivalentTo(read.Where(z => z != "Mode").ToArray(), CollectionOrdering.Matching).Because($"the metadata table of {ItemPage}");
+        await documentedForAsyncApi.Should().Contain("Mode").Because($"the metadata table of {AsyncApiItemPage}");
+        await documentedForAsyncApi.Except(read).ToArray().Should().BeEmpty().Because($"the metadata table of {AsyncApiItemPage} lists only what the targets read");
     }
 
     /// <summary>The public properties (<c>$(Chirograph…)</c>) the SDK's files read, and the targets it documents as hooks.</summary>
@@ -79,6 +90,8 @@ public partial class ReferenceDocumentationTests() : LoggerTest<TestRecord>(Test
                     .Select(z => (Attributes: z.Groups["attributes"].Value, Severity: z.Groups["severity"].Value.ToLowerInvariant()))
                     .Select(z => (Code: CodeAttribute().Match(z.Attributes).Groups["value"].Value, z.Severity, HelpLink: HelpLinkAttribute().Match(z.Attributes).Groups["value"].Value))
                     .Where(z => z.Code.Length > 0)
+                     // a code raised in two places, as CHIRO100 is for the two kinds of item, is one row
+                    .Distinct()
                     .OrderBy(z => z.Code, StringComparer.Ordinal)
                     .ToArray();
 

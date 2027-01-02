@@ -24,7 +24,7 @@
   </PropertyGroup>
 
   <ItemGroup Condition="'@(OpenApiClient)' != '' and '$(ChirographOptionarySchema)' != 'false'">
-    <OptionarySchemaFragment Include="@(_ChirographOpenApiClient->WithMetadataValue('ClientNameIsValid', 'true')->'Clients:%(ClientName)')">
+    <OptionarySchemaFragment Include="@(_ChirographOpenApiClient->WithMetadataValue('Api', 'OpenApi')->WithMetadataValue('ClientNameIsValid', 'true')->'Clients:%(ClientName)')">
       <File>$([MSBuild]::EnsureTrailingSlash('$(_ChirographOpenApiClientSchemasDirectory)'))%(ClientName)/%(ClientName).schema.json</File>
       <!-- an element: MSBuild doesn't take a metadata name that starts with an underscore as an attribute -->
       <_ChirographOpenApiClientSchema>true</_ChirographOpenApiClientSchema>
@@ -104,6 +104,10 @@
       <_ChirographOpenApiClientKey Include="BaseAddress" Generator="Refitter" ServiceDiscovery="false">
         <Schema>"type": "string", "format": "uri"</Schema>
         <Description>The absolute URI the client calls (HttpClient.BaseAddress). A Refit client has no default: give it here, or in a connection string.</Description>
+      </_ChirographOpenApiClientKey>
+      <_ChirographOpenApiClientKey Include="BaseAddress" Generator="Corvus" ServiceDiscovery="false">
+        <Schema>"type": "string", "format": "uri"</Schema>
+        <Description>The absolute URI the client calls (HttpClient.BaseAddress). A Corvus client has no default: give it here, or in a connection string.</Description>
       </_ChirographOpenApiClientKey>
       <_ChirographOpenApiClientKey Include="BaseAddress" ServiceDiscovery="true">
         <Schema>"type": "string", "format": "uri"</Schema>

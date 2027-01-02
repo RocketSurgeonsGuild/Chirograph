@@ -56,7 +56,7 @@ Put the API's OpenAPI document in the project, for example `openapi/rockets.json
 ```
 
 - `Include` is the [source](../concepts/sources/): a file here. A project path or a URL works the same way.
-- `Generator` is `Kiota` or `Refitter`. See [Generators](../concepts/generators/) to choose.
+- `Generator` is `Kiota`, `Refitter` or `Corvus`. See [Generators](../concepts/generators/) to choose.
 - `ClientName` names the client. Kiota's client class is `RocketsClient`, Refitter's interface would be `IRocketsClient`, and the
   registration is `AddRocketsClient()`.
 - `Namespace` is optional. Without it, the code is in the project's `RootNamespace`.

@@ -12,6 +12,7 @@ public class IncrementalTests(string targetFramework) : LoggerTest<TestRecord>(T
     [Test]
     [Arguments(Generator.Kiota)]
     [Arguments(Generator.Refitter)]
+    [Arguments(Generator.Corvus)]
     public async Task Should_Only_Generate_A_Client_Again_When_Its_Document_Changes(Generator generator)
     {
         using var project = new SdkTestProject(targetFramework);

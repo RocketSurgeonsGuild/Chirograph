@@ -1,0 +1,11 @@
+﻿[
+  RocketsEventsServiceCollectionExtensions.g.cs,
+  generated/IReceiveLaunchScheduledHandler.cs,
+  generated/IReceiveLaunchScheduledWithDeliveryContextHandler.cs,
+  generated/PublishRocketLaunchedProducer.cs,
+  generated/PublishRocketLaunchedRocketLaunchedMessage.cs,
+  generated/ReceiveLaunchScheduledConsumer.cs,
+  generated/ReceiveLaunchScheduledLaunchScheduledMessage.cs,
+  generated/ReceiveLaunchScheduledWithDeliveryContextConsumer.cs,
+  generated/RocketsEventsClients.g.cs
+]

@@ -1,11 +1,12 @@
 # Chirograph
 
-Typed HTTP clients generated from OpenAPI documents at build time: one MSBuild item, a Kiota or Refitter client, registered with `IHttpClientFactory`.
+Typed HTTP clients generated from OpenAPI documents at build time: one MSBuild item, a Kiota, Refitter or Corvus client, registered with `IHttpClientFactory`.
 
 A chirograph was a medieval contract written twice on one sheet and cut apart, so each half proved the other. Here the OpenAPI document and the generated client are the two halves.
 
-Chirograph is the MSBuild layer for the two generators .NET teams already choose, [Kiota](https://github.com/microsoft/kiota) and
-[Refit](https://github.com/reactiveui/refit) through [Refitter](https://github.com/christianhelle/refitter). It generates no code of its
+Chirograph is the MSBuild layer for the generators .NET teams already choose: [Kiota](https://github.com/microsoft/kiota),
+[Refit](https://github.com/reactiveui/refit) through [Refitter](https://github.com/christianhelle/refitter), and
+[Corvus](https://github.com/corvus-dotnet/Corvus.JsonSchema). It generates no code of its
 own, so it keeps each generator's fidelity and follows their releases by changing a version.
 
 [![github-release-badge]][github-release]
@@ -66,6 +67,10 @@ The kind of source is inferred from the item's `Include`, never declared:
 
 - Kiota: a request-builder client on `Microsoft.Kiota.Bundle`.
 - Refitter: a Refit interface on `Refit.HttpClientFactory`.
+- Corvus: a client for each tag of the document on `Corvus.Text.Json`, with models that read and write UTF-8 JSON.
+
+Corvus also generates producers and consumers from an AsyncAPI document, declared with an `AsyncApiClient` item and registered with
+`Add<ClientName>()` over the `IMessageTransport` of the application's broker.
 
 The generators run as processes during the build, fetched with `PackageDownload`. Output goes to `obj`, builds are incremental, and
 generator telemetry and update checks are off.

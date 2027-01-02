@@ -4,7 +4,7 @@ using Microsoft.Build.Utilities.ProjectCreation;
 namespace Chirograph.Tests;
 
 /// <summary>
-/// An <c>OpenApiClient</c> item generates an HTTP client from an OpenAPI document with Kiota or Refitter, and a public
+/// An <c>OpenApiClient</c> item generates an HTTP client from an OpenAPI document with Kiota, Refitter or Corvus, and a public
 /// <c>Add&lt;ClientName&gt;()</c> extension that registers it with <c>IHttpClientFactory</c>, its base address read from
 /// <c>Clients:&lt;ClientName&gt;:BaseAddress</c>. Each throwaway application calls <see cref="RocketsApi" />, which the test serves on
 /// the loopback interface.
@@ -23,6 +23,9 @@ public class OpenApiClientTests(string targetFramework) : LoggerTest<TestRecord>
     [Arguments(Generator.Refitter, Source.File)]
     [Arguments(Generator.Refitter, Source.Project)]
     [Arguments(Generator.Refitter, Source.Url)]
+    [Arguments(Generator.Corvus, Source.File)]
+    [Arguments(Generator.Corvus, Source.Project)]
+    [Arguments(Generator.Corvus, Source.Url)]
     public async Task Should_Generate_A_Registered_Client(Generator generator, Source source)
     {
         await using var api = RocketsApi.Start();
@@ -34,6 +37,8 @@ public class OpenApiClientTests(string targetFramework) : LoggerTest<TestRecord>
                 break;
             case Source.Project:
                 project.AddRocketsServer([targetFramework]).AddRocketsApp(targetFramework, generator, RocketsServer.Include);
+                // ASP.NET Core tags the operations of a Minimal API with the name of its project, and Corvus names its clients after the tags
+                if (generator == Generator.Corvus) project.AddFile("app/Program.cs", RocketsApp.Program(generator, corvusTag: "Server"));
                 break;
             case Source.Url:
                 project.AddRocketsApp(targetFramework, generator, api.DocumentAddress.ToString());
@@ -166,6 +171,8 @@ public class OpenApiClientTests(string targetFramework) : LoggerTest<TestRecord>
     [Arguments(Generator.Refitter, null, "ClientCredentials")]
     [Arguments(Generator.Kiota, null, "Azure")]
     [Arguments(Generator.Refitter, null, "Azure")]
+    [Arguments(Generator.Corvus, null, null)]
+    [Arguments(Generator.Corvus, "ServiceDiscovery", null)]
     public async Task Should_Write_The_Registration(Generator generator, string? block, string? authentication)
     {
         using var project = new SdkTestProject(targetFramework);
@@ -268,12 +275,13 @@ public class OpenApiClientTests(string targetFramework) : LoggerTest<TestRecord>
     /// <summary>
     /// Evaluation seam: each generator a project's clients use is downloaded (<c>PackageDownload</c>), and the packages its code needs are
     /// referenced: <c>Microsoft.Kiota.Bundle</c> and <c>Microsoft.Extensions.Http</c> for Kiota, <c>Refit.HttpClientFactory</c> for
-    /// Refitter.
+    /// Refitter, <c>Corvus.Text.Json.OpenApi.HttpTransport</c> and <c>Microsoft.Extensions.Http</c> for Corvus.
     /// </summary>
     [Test]
     [Arguments("Kiota")]
     [Arguments("Refitter")]
     [Arguments("Kiota,Refitter")]
+    [Arguments("Corvus")]
     public async Task Should_Add_The_Generators_The_Clients_Use(string generators)
     {
         using var project = new SdkTestProject(targetFramework);
@@ -460,6 +468,7 @@ public class OpenApiClientTests(string targetFramework) : LoggerTest<TestRecord>
     [Arguments(Generator.Kiota, ".yml")]
     [Arguments(Generator.Refitter, ".yaml")]
     [Arguments(Generator.Refitter, ".yml")]
+    [Arguments(Generator.Corvus, ".yaml")]
     public async Task Should_Generate_A_Client_From_A_Yaml_Document(Generator generator, string extension)
     {
         await using var api = RocketsApi.Start();

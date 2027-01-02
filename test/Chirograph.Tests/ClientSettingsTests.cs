@@ -17,6 +17,7 @@ public class ClientSettingsTests(string targetFramework) : LoggerTest<TestRecord
     [Test]
     [Arguments(Generator.Kiota)]
     [Arguments(Generator.Refitter)]
+    [Arguments(Generator.Corvus)]
     public async Task Should_Send_The_Default_Request_Headers(Generator generator)
     {
         await using var api = RocketsApi.Start();

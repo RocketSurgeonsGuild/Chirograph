@@ -1,0 +1,3 @@
+﻿[
+  CHIRO108: The client items 'rockets.json, events.json' have the same ClientName 'Rockets': give each client a name of its own.
+]

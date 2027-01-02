@@ -1,0 +1,10 @@
+﻿{
+  Changed: [
+    Generating the OpenAPI client RocketsClient with Corvus
+  ],
+  First: [
+    Generating the OpenAPI client RocketsClient with Corvus
+  ],
+  Rewritten: [],
+  Unchanged: []
+}

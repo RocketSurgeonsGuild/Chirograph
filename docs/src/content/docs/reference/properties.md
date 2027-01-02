@@ -3,7 +3,7 @@ title: Properties
 description: The MSBuild properties that change every client of a project, their defaults, and the target hooks before and after generation.
 tags: [msbuild]
 sidebar:
-    order: 2
+    order: 3
 ---
 
 Set a property in the project file, a `Directory.Build.props`, or on the command line (`-p:Name=value`). The version properties are
@@ -22,9 +22,13 @@ wins.
 | `ChirographOpenApiClientsDirectory`            | `$(IntermediateOutputPath)openapi/` | The folder each client's folder goes in, relative to the project. A folder inside the project is left out of its default items, so the code is compiled once.                                                                                        |
 | `ChirographKiotaVersion`                       | the packed version                  | The version of the `Microsoft.OpenApi.Kiota` tool.                                                                                                                                                                                                   |
 | `ChirographRefitterVersion`                    | the packed version                  | The version of the `Refitter` tool.                                                                                                                                                                                                                  |
+| `ChirographCorvusVersion` | the packed version | The version of the `Corvus.Json.Cli` tool, which generates the Corvus clients of OpenAPI documents and the code of every `AsyncApiClient`. |
+| `ChirographCorvusOpenApiVersion` | the packed version | The version of `Corvus.Text.Json.OpenApi.HttpTransport` added to a project with a Corvus `OpenApiClient`. |
+| `ChirographCorvusAsyncApiVersion` | the packed version | The version of `Corvus.Text.Json.AsyncApi` added to a project with an `AsyncApiClient`. |
+| `ChirographMicrosoftExtensionsDependencyInjectionAbstractionsVersion` | the packed version | The version of `Microsoft.Extensions.DependencyInjection.Abstractions` added to a project with an `AsyncApiClient` that targets a framework before .NET 11 and gets the package from nowhere else. |
 | `ChirographKiotaBundleVersion`                 | the packed version                  | The version of `Microsoft.Kiota.Bundle` added to a project with a Kiota client.                                                                                                                                                                      |
 | `ChirographRefitVersion`                       | the packed version                  | The version of `Refit.HttpClientFactory` added to a project with a Refitter client.                                                                                                                                                                  |
-| `ChirographMicrosoftExtensionsHttpVersion`     | the packed version                  | The version of `Microsoft.Extensions.Http` added to a project with a Kiota client and no Refitter client.                                                                                                                                            |
+| `ChirographMicrosoftExtensionsHttpVersion`     | the packed version                  | The version of `Microsoft.Extensions.Http` added to a project with a Kiota or Corvus client and no Refitter client.                                                                                                                                            |
 | `ChirographDuendeAccessTokenManagementVersion` | the packed version                  | The version of `Duende.AccessTokenManagement` added to a project with a client whose `Authentication` declares `ClientCredentials`. Only 4.x works with the generated code.                                                                          |
 | `ChirographAzureIdentityVersion`               | the packed version                  | The version of `Azure.Identity` added to a project with a client whose `Authentication` declares `Azure`.                                                                                                                                            |
 | `ChirographVersion`                            | the SDK's version                   | Stamped into the registration's `[GeneratedCode]`. Read it; don't set it.                                                                                                                                                                            |

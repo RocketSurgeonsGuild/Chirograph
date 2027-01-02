@@ -26,7 +26,11 @@ internal static class Config
         ["ChirographRefitterVersion"] = "Refitter",
         ["ChirographKiotaBundleVersion"] = "Microsoft.Kiota.Bundle",
         ["ChirographRefitVersion"] = "Refit.HttpClientFactory",
+        ["ChirographCorvusVersion"] = "Corvus.Json.Cli",
+        ["ChirographCorvusOpenApiVersion"] = "Corvus.Text.Json.OpenApi.HttpTransport",
+        ["ChirographCorvusAsyncApiVersion"] = "Corvus.Text.Json.AsyncApi",
         ["ChirographMicrosoftExtensionsHttpVersion"] = "Microsoft.Extensions.Http",
+        ["ChirographMicrosoftExtensionsDependencyInjectionAbstractionsVersion"] = "Microsoft.Extensions.DependencyInjection.Abstractions",
         ["ChirographDuendeAccessTokenManagementVersion"] = "Duende.AccessTokenManagement",
         ["ChirographAzureIdentityVersion"] = "Azure.Identity",
     };

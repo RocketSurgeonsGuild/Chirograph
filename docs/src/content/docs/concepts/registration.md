@@ -24,13 +24,17 @@ The project of the client writes no code of its own.
   [Authentication](#authentication)).
 - **Refitter:** `IRocketsClient`, through Refit's `AddRefitGeneratedClient`. Refit's source generator writes the implementation at
   build time, so there is no reflection.
-- **Both:** the options, `RocketsClientOptions`, with their validation, which runs when the host starts.
+- **Corvus:** a named `HttpClient`, `RocketsClient`, and each client class of the document as its interface
+  (`IRocketsClientDefaultClient`, or one for [each tag](../generators/#corvus)), as singletons over an `IApiTransport` keyed
+  `"RocketsClient"`, which sends each request through a new `HttpClient` of the factory.
+- **All:** the options, `RocketsClientOptions`, with their validation, which runs when the host starts.
 
 Resolve the client from the container, or inject it:
 
 ```csharp
 public sealed class LaunchService(RocketsClient rockets) { … }    // Kiota
 public sealed class LaunchService(IRocketsClient rockets) { … }   // Refitter
+public sealed class LaunchService(IRocketsClientDefaultClient rockets) { … }   // Corvus
 ```
 
 ## The options
@@ -518,6 +522,8 @@ the key of the client's name first:
 - **Kiota:** an `IAuthenticationProvider` keyed `"RocketsClient"`, else an unkeyed one, else `AnonymousAuthenticationProvider`. An
   `IParseNodeFactory` and an `ISerializationWriterFactory` are looked up the same way, and Kiota's defaults are used without one.
 - **Refitter:** `RefitSettings` keyed `"RocketsClient"`, else unkeyed ones, else none (Refit's defaults).
+- **Corvus:** an `IHttpAuthenticationProvider` keyed `"RocketsClient"`, else an unkeyed one, else none. Corvus has
+  `BearerTokenAuthenticationProvider`, `ApiKeyAuthenticationProvider` and `BasicAuthenticationProvider`.
 
 A provider keyed with another client's name is not this client's. The application registers them, so a client that a library generated
 gets its authentication from the application that uses it:
@@ -550,6 +556,8 @@ A delegate on the options decides what the client uses at last. It gets what the
   authentication provider of the library's own.
 - **Refitter:** `ConfigureRefitSettings`, given the settings from the container, or `null`. Return settings with a serializer or a
   handler set.
+- **Corvus:** `ConfigureTransport`, given the transport over the client's `HttpClient`. Return another `IApiTransport`, one that
+  wraps it for example.
 
 ```csharp
 builder.Services.AddRocketsClient(options =>
@@ -596,6 +604,7 @@ A generated client is an ordinary class or interface. Create one from an `HttpCl
 ```csharp
 var kiota = new RocketsClient(new HttpClientRequestAdapter(new AnonymousAuthenticationProvider(), httpClient: httpClient));   // or a provider of your own
 var refit = RestService.For<IRocketsClient>(httpClient);
+var corvus = new RocketsClientDefaultClient(new HttpClientTransport(httpClient));
 ```
 
 ## With Dovetail

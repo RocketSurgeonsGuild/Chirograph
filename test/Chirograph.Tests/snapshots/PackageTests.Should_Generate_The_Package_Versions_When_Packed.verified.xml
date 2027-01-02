@@ -6,7 +6,11 @@
 <ChirographRefitterVersion Condition="'$(ChirographRefitterVersion)' == ''">{pin: Refitter}</ChirographRefitterVersion>
 <ChirographKiotaBundleVersion Condition="'$(ChirographKiotaBundleVersion)' == ''">{pin: Microsoft.Kiota.Bundle}</ChirographKiotaBundleVersion>
 <ChirographRefitVersion Condition="'$(ChirographRefitVersion)' == ''">{pin: Refit.HttpClientFactory}</ChirographRefitVersion>
+<ChirographCorvusVersion Condition="'$(ChirographCorvusVersion)' == ''">{pin: Corvus.Json.Cli}</ChirographCorvusVersion>
+<ChirographCorvusOpenApiVersion Condition="'$(ChirographCorvusOpenApiVersion)' == ''">{pin: Corvus.Text.Json.OpenApi.HttpTransport}</ChirographCorvusOpenApiVersion>
+<ChirographCorvusAsyncApiVersion Condition="'$(ChirographCorvusAsyncApiVersion)' == ''">{pin: Corvus.Text.Json.AsyncApi}</ChirographCorvusAsyncApiVersion>
 <ChirographMicrosoftExtensionsHttpVersion Condition="'$(ChirographMicrosoftExtensionsHttpVersion)' == ''">{pin: Microsoft.Extensions.Http}</ChirographMicrosoftExtensionsHttpVersion>
+<ChirographMicrosoftExtensionsDependencyInjectionAbstractionsVersion Condition="'$(ChirographMicrosoftExtensionsDependencyInjectionAbstractionsVersion)' == ''">{pin: Microsoft.Extensions.DependencyInjection.Abstractions}</ChirographMicrosoftExtensionsDependencyInjectionAbstractionsVersion>
 <ChirographDuendeAccessTokenManagementVersion Condition="'$(ChirographDuendeAccessTokenManagementVersion)' == ''">{pin: Duende.AccessTokenManagement}</ChirographDuendeAccessTokenManagementVersion>
 <ChirographAzureIdentityVersion Condition="'$(ChirographAzureIdentityVersion)' == ''">{pin: Azure.Identity}</ChirographAzureIdentityVersion>
 </PropertyGroup>

@@ -1,7 +1,8 @@
 # Chirograph Constitution
 
 Chirograph generates typed HTTP clients from OpenAPI documents at build time. A project declares a client with one `OpenApiClient`
-MSBuild item and gets a compiled Kiota or Refitter client, registered with `IHttpClientFactory`. The words below (client, source,
+MSBuild item and gets a compiled Kiota, Refitter or Corvus client, registered with `IHttpClientFactory`. An `AsyncApiClient` item does
+the same for the producers and consumers Corvus generates from an AsyncAPI document. The words below (client, source,
 document, generator, registration, joint) mean what [GLOSSARY.md](GLOSSARY.md) says. The design and its decisions are in
 [plans/chirograph.md](plans/chirograph.md).
 
@@ -41,7 +42,8 @@ extension point. Chirograph never references Dovetail.
 ### VI. Central package management, no version drift
 
 All NuGet package versions live in `Directory.Packages.props`; `.csproj` files never specify versions. The generator tools and the
-runtime packages their clients need (`Microsoft.OpenApi.Kiota`, `Microsoft.Kiota.Bundle`, `Refitter`, `Refit.HttpClientFactory`)
+runtime packages their clients need (`Microsoft.OpenApi.Kiota`, `Microsoft.Kiota.Bundle`, `Refitter`, `Refit.HttpClientFactory`, `Corvus.Json.Cli`,
+`Corvus.Text.Json.OpenApi.HttpTransport`, `Corvus.Text.Json.AsyncApi`)
 move together as one Renovate group, and the pack writes their versions into `Sdk/Packages.props`. A package a consumer references
 itself always wins over Chirograph's implicit reference.
 

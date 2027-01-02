@@ -3,12 +3,12 @@ title: How generation runs
 description: How Chirograph fetches the generators with PackageDownload, generates into obj, stays incremental, behaves in design-time builds and keeps telemetry off.
 tags: [msbuild]
 sidebar:
-    order: 5
+    order: 6
 ---
 
 ## The tools come from the packages folder
 
-Kiota and Refitter are .NET tools. Chirograph declares each one a client uses as a `PackageDownload`, so NuGet restores it with the
+Kiota, Refitter and Corvus are .NET tools. Chirograph declares each one a client uses as a `PackageDownload`, so NuGet restores it with the
 project's other packages, and the build runs it from the packages folder with `dotnet exec`. Nothing is installed globally or in a
 tool manifest, and once the packages are restored, a file or server-project source needs no network.
 
@@ -79,6 +79,8 @@ A build is no place to call home. Chirograph runs the tools with:
 - `KIOTA_OFFLINE_ENABLED=true`, which turns Kiota's update check off;
 - `DOTNET_CLI_TELEMETRY_OPTOUT=1`;
 - Refitter's `--no-logging`, which turns its telemetry off.
+
+Corvus sends none. It runs with `NO_COLOR=1`, so what it writes is plain text in the build log.
 
 ## Output and failures
 

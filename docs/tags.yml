@@ -11,6 +11,12 @@ tags:
     refitter:
         label: Refitter
         description: Clients generated with Refitter.
+    corvus:
+        label: Corvus
+        description: Clients generated with Corvus.
+    asyncapi:
+        label: AsyncAPI
+        description: Producers and consumers generated from AsyncAPI documents.
     dovetail:
         label: Dovetail
         description: Registering clients through Dovetail joints.

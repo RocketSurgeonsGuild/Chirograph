@@ -28,6 +28,10 @@
     <PackageVersion Include="Microsoft.Kiota.Bundle" Version="2.2.0" />
     <PackageVersion Include="Refitter" Version="2.4.5" />
     <PackageVersion Include="Refit.HttpClientFactory" Version="16.4.0" />
+    <!-- Corvus: one tool (corvusjson) generates the OpenAPI clients and the AsyncAPI producers and consumers; its runtime packages share its version. -->
+    <PackageVersion Include="Corvus.Json.Cli" Version="5.8.20" />
+    <PackageVersion Include="Corvus.Text.Json.OpenApi.HttpTransport" Version="5.8.20" />
+    <PackageVersion Include="Corvus.Text.Json.AsyncApi" Version="5.8.20" />
     <!-- Added for a client whose Authentication metadata declares ClientCredentials. Only 4.x: its API differs from 3.x. -->
     <PackageVersion Include="Duende.AccessTokenManagement" Version="4.3.0" />
     <!-- Added for a client whose Authentication metadata declares Azure. -->
@@ -53,6 +57,7 @@
   <!-- The client runtime and server packages follow the target framework's release train: the tests build consumers on both. -->
   <ItemGroup Condition="!$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net11.0'))">
     <PackageVersion Include="Microsoft.Extensions.Http" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.16" />
     <PackageVersion Include="Microsoft.Extensions.ApiDescription.Server" Version="10.0.16" />
     <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="10.0.16" />
     <PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.16" />
@@ -65,6 +70,7 @@
   </ItemGroup>
   <ItemGroup Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net11.0'))">
     <PackageVersion Include="Microsoft.Extensions.Http" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Extensions.ApiDescription.Server" Version="11.0.1" />
     <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Extensions.Hosting" Version="11.0.1" />

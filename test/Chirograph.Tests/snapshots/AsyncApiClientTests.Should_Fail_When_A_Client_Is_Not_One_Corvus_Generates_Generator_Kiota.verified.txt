@@ -1,0 +1,3 @@
+﻿[
+  CHIRO100: The AsyncApiClient 'events.json' has Generator 'Kiota': set it to Corvus, or leave it out.
+]

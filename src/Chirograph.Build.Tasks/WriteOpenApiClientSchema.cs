@@ -25,7 +25,7 @@ public sealed class WriteOpenApiClientSchema : Microsoft.Build.Utilities.Task
     [Required]
     public string ClientName { get; set; } = "";
 
-    /// <summary>The client's generator, Kiota or Refitter.</summary>
+    /// <summary>The client's generator: Kiota, Refitter or Corvus.</summary>
     [Required]
     public string Generator { get; set; } = "";
 

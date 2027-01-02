@@ -15,15 +15,16 @@
         - otherwise a file (.json, .yaml or .yml), relative to the project.
 
       Metadata:
-        - Generator (required): Kiota or Refitter.
+        - Generator (required): Kiota, Refitter or Corvus.
         - ClientName (required): the name of the client, unique in the project. Kiota's client class is called this, Refitter's interface
-          is I<ClientName>, the extension that registers it is Add<ClientName>(), and its base address is read from
-          Clients:<ClientName>:BaseAddress.
+          is I<ClientName>, Corvus's client classes, one for each tag of the document, are <ClientName><Tag>Client, the extension that
+          registers it is Add<ClientName>(), and its base address is read from Clients:<ClientName>:BaseAddress.
         - Namespace: the namespace of the generated code, $(RootNamespace) when not set.
         - DocumentCache: for a URL, the file the downloaded document is kept in, relative to the project (obj when not set).
         - UpdateDocumentCache: for a URL, false to use the cached document when there is one instead of downloading it again;
           ChirographUpdateOpenApiDocumentCache sets it for every client (true by default).
-        - Options: more arguments for the generator's command line (kiota generate, or refitter after its settings file).
+        - Options: more arguments for the generator's command line (kiota generate, refitter after its settings file, or corvusjson
+          openapi-client).
         - DocumentName (a project): the document the client is generated from, when the project writes several (v1 is ASP.NET Core's
           default).
         - Authentication: a ;-separated list of the authentication methods the client may use beyond those it always can (None, ApiKey,
@@ -35,16 +36,31 @@
         - OptionalParameters: for a Refitter client, true to make each parameter the document doesn't require an optional argument of its
           method (Refitter's optionalParameters); ChirographOptionalParameters sets it for every client (false by default).
 
-      Each generator is a .NET tool package (Microsoft.OpenApi.Kiota, Refitter), which restore downloads (PackageDownload) and the build
-      runs from the packages folder: nothing is installed, and a file source needs no network once the packages are restored. The packages
-      the generated code needs are added to the project: Microsoft.Kiota.Bundle and Microsoft.Extensions.Http (for the IHttpClientFactory
-      registration) for Kiota, and Refit.HttpClientFactory, which brings Microsoft.Extensions.Http, for Refitter.
+      A project declares the producers and consumers of an AsyncAPI document the same way, with another item:
+
+          <AsyncApiClient Include="asyncapi/rockets.yaml" ClientName="RocketEvents" Namespace="MyApp.Rockets.Events" />
+
+      Its Include is a file or a URL (a project is CHIRO111), and its metadata:
+        - ClientName (required), Namespace, DocumentCache, UpdateDocumentCache and Options (for corvusjson asyncapi-generate): as for an
+          OpenApiClient. The name is unique among the clients of both kinds, and Add<ClientName>() registers what was generated.
+        - Generator: Corvus, the only generator of AsyncAPI code, and the default.
+        - Mode: Producer, Consumer or Both (the default): which side of each operation is generated (CHIRO112 for another value).
+      It has no options and no configuration section: the transport of its broker is the application's to register.
+
+      Each generator is a .NET tool package (Microsoft.OpenApi.Kiota, Refitter, Corvus.Json.Cli), which restore downloads
+      (PackageDownload) and the build runs from the packages folder: nothing is installed, and a file source needs no network once the
+      packages are restored. The packages the generated code needs are added to the project: Microsoft.Kiota.Bundle and
+      Microsoft.Extensions.Http (for the IHttpClientFactory registration) for Kiota, Refit.HttpClientFactory, which brings
+      Microsoft.Extensions.Http, for Refitter, Corvus.Text.Json.OpenApi.HttpTransport and Microsoft.Extensions.Http for Corvus, and
+      Corvus.Text.Json.AsyncApi and Microsoft.Extensions.DependencyInjection.Abstractions for an AsyncApiClient.
 
       Generation is incremental: the document is copied into obj only when its content changes, and a client is generated again only when
       that copy or its settings (generator, its version, ClientName, Namespace, Options) change. The generated code is in
       $(ChirographOpenApiClientsDirectory)<ClientName>/, with <ClientName>ServiceCollectionExtensions.g.cs, the registration, and
       <ClientName>Options.g.cs, the options it reads (from Clients:<ClientName> and the client's connection string), next to it, and
-      <ClientName>.schema.json, the schema of that section (Chirograph.OpenApiClientSchemas.targets). The code the clients share is
+      <ClientName>.schema.json, the schema of that section (Chirograph.OpenApiClientSchemas.targets). For Corvus, whose classes are
+      named after the document, <ClientName>Clients.g.cs registers them, written into the generated code once the generator has run
+      (WriteCorvusClients, src/Chirograph.Build.Tasks). The code the clients share is
       written once, into $(ChirographOpenApiClientsDirectory): ChirographResilience.g.cs, when the project references
       Microsoft.Extensions.Http.Resilience.
 
@@ -98,7 +114,10 @@
   <!--
       The generators: each is the tool package restore downloads, at the version the SDK was packed with (Version), the tool in it
       (Tool), and its command line after `dotnet exec <tool>`, in which {Document}, {ClientName}, {Namespace}, {GeneratedDirectory} (no
-      trailing slash) and {RefitterSettingsFile} stand for the client's.
+      trailing slash), {RefitterSettingsFile} and {Mode} stand for the client's. Api is the kind of document the generator reads, and
+      so the item that can name it: an AsyncApiClient's Corvus is CorvusAsyncApi here, the same tool with another command.
+
+      Corvus is forced to overwrite, since the target decides when a client is generated again, not the lock file the tool writes.
   -->
   <ItemGroup>
     <_ChirographOpenApiGenerator
@@ -115,14 +134,41 @@
       Tool="refitter.dll"
       Arguments="--settings-file &quot;{RefitterSettingsFile}&quot; --output &quot;{GeneratedDirectory}/{ClientName}.cs&quot; --no-logging --no-banner --simple-output"
     />
+    <_ChirographOpenApiGenerator
+      Include="Corvus"
+      PackageId="Corvus.Json.Cli"
+      Version="$(ChirographCorvusVersion)"
+      Tool="Corvus.Json.Cli.dll"
+      Arguments="openapi-client &quot;{Document}&quot; --rootNamespace {Namespace} --clientName {ClientName} --outputPath &quot;{GeneratedDirectory}&quot; --force"
+    />
+    <_ChirographOpenApiGenerator
+      Include="CorvusAsyncApi"
+      Api="AsyncApi"
+      PackageId="Corvus.Json.Cli"
+      Version="$(ChirographCorvusVersion)"
+      Tool="Corvus.Json.Cli.dll"
+      Arguments="asyncapi-generate &quot;{Document}&quot; --rootNamespace {Namespace} --outputPath &quot;{GeneratedDirectory}&quot; --mode {Mode} --force"
+    />
   </ItemGroup>
 
   <!--
       Each client, as evaluation sees it: where its document comes from (Kind), its namespace, and whether its ClientName is a C#
       identifier. What depends on where the project builds (its folders) is added when it builds, and the errors are raised then.
   -->
-  <ItemGroup Condition="'@(OpenApiClient)' != ''">
-    <_ChirographOpenApiClient Include="@(OpenApiClient)">
+  <ItemGroup Condition="'@(OpenApiClient)' != '' or '@(AsyncApiClient)' != ''">
+    <!--
+        Both kinds of client are one item from here on. Api tells them apart, and so does ItemName, for the messages. An AsyncApiClient's
+        generator is its Generator (Corvus when not set) with AsyncApi after it, the name of its _ChirographOpenApiGenerator: a value
+        that isn't one is CHIRO100 when the project builds.
+    -->
+    <_ChirographDeclaredClient Include="@(OpenApiClient)" Api="OpenApi" ApiName="OpenAPI" ItemName="OpenApiClient" DeclaredGenerator="%(Generator)" />
+    <_ChirographDeclaredClient Include="@(AsyncApiClient)" Api="AsyncApi" ApiName="AsyncAPI" ItemName="AsyncApiClient" DeclaredGenerator="%(Generator)" />
+    <_ChirographOpenApiClient Include="@(_ChirographDeclaredClient)">
+      <Generator Condition="'%(Api)' == 'AsyncApi'">%(DeclaredGenerator)AsyncApi</Generator>
+      <Generator Condition="'%(Api)' == 'AsyncApi' and '%(DeclaredGenerator)' == ''">CorvusAsyncApi</Generator>
+      <Mode Condition="'%(Api)' == 'AsyncApi' and '%(Mode)' == ''">Both</Mode>
+      <!-- an AsyncApiClient has no options, so no authentication method to declare and no package to add for one -->
+      <Authentication Condition="'%(Api)' == 'AsyncApi'" />
       <Kind>File</Kind>
       <Kind Condition="$([System.String]::Copy(';$(_ChirographOpenApiProjectExtensions);').Contains($([System.String]::Copy(';%(Extension);').ToLowerInvariant())))">Project</Kind>
       <Kind Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(Identity)', '(?i)^https?://'))">Url</Kind>
@@ -140,7 +186,7 @@
         server for that framework, which its restore never saw (NETSDK1005).
     -->
     <ProjectReference
-      Include="@(_ChirographOpenApiClient->WithMetadataValue('Kind', 'Project')->'%(Identity)'->Distinct())"
+      Include="@(_ChirographOpenApiClient->WithMetadataValue('Kind', 'Project')->WithMetadataValue('Api', 'OpenApi')->'%(Identity)'->Distinct())"
       KeepMetadata="_ChirographOpenApiClientServer"
       ReferenceOutputAssembly="false"
       SkipGetTargetFrameworkProperties="true"
@@ -151,13 +197,17 @@
       <!-- an element: MSBuild doesn't take a metadata name that starts with an underscore as an attribute -->
       <_ChirographOpenApiClientServer>true</_ChirographOpenApiClientServer>
     </ProjectReference>
+    <_ChirographDeclaredClient Remove="@(_ChirographDeclaredClient)" />
 
     <!-- The generators the clients use, at the versions the SDK was packed with. -->
-    <_ChirographOpenApiGeneratorNotUsed Include="@(_ChirographOpenApiGenerator)" Exclude="@(OpenApiClient->'%(Generator)')" />
+    <_ChirographOpenApiGeneratorNotUsed Include="@(_ChirographOpenApiGenerator)" Exclude="@(_ChirographOpenApiClient->'%(Generator)')" />
     <_ChirographOpenApiGeneratorUsed Include="@(_ChirographOpenApiGenerator->HasMetadata('Version'))" Exclude="@(_ChirographOpenApiGeneratorNotUsed)" />
-    <PackageDownload Include="@(_ChirographOpenApiGeneratorUsed->'%(PackageId)')" KeepMetadata="Version">
+    <!-- once for each package: Corvus.Json.Cli is the tool of two generators -->
+    <_ChirographOpenApiToolPackage Include="@(_ChirographOpenApiGeneratorUsed->'%(PackageId)'->Distinct())" />
+    <PackageDownload Include="@(_ChirographOpenApiToolPackage)" KeepMetadata="Version">
       <Version>[%(Version)]</Version>
     </PackageDownload>
+    <_ChirographOpenApiToolPackage Remove="@(_ChirographOpenApiToolPackage)" />
 
     <!-- The packages the code of each generator needs. -->
     <_ChirographImplicitPackageReference
@@ -169,6 +219,21 @@
       Include="Refit.HttpClientFactory"
       Version="$(ChirographRefitVersion)"
       Condition="'$(ChirographRefitVersion)' != '' and @(_ChirographOpenApiGeneratorUsed->AnyHaveMetadataValue('Identity', 'Refitter')) == 'true'"
+    />
+
+    <!-- Corvus's HTTP transport brings the OpenAPI runtime and Corvus.Text.Json. -->
+    <_ChirographImplicitPackageReference
+      Include="Corvus.Text.Json.OpenApi.HttpTransport"
+      Version="$(ChirographCorvusOpenApiVersion)"
+      Condition="'$(ChirographCorvusOpenApiVersion)' != '' and @(_ChirographOpenApiGeneratorUsed->AnyHaveMetadataValue('Identity', 'Corvus')) == 'true'"
+    />
+    <!--
+        The AsyncAPI runtime: no transport, which is the application's choice (Corvus.Text.Json.AsyncApi.Kafka, .AzureServiceBus, ...).
+    -->
+    <_ChirographImplicitPackageReference
+      Include="Corvus.Text.Json.AsyncApi"
+      Version="$(ChirographCorvusAsyncApiVersion)"
+      Condition="'$(ChirographCorvusAsyncApiVersion)' != '' and @(_ChirographOpenApiGeneratorUsed->AnyHaveMetadataValue('Identity', 'CorvusAsyncApi')) == 'true'"
     />
 
     <!--
@@ -197,8 +262,23 @@
     <_ChirographImplicitPackageReference
       Include="Microsoft.Extensions.Http"
       Version="$(ChirographMicrosoftExtensionsHttpVersion)"
-      Condition="'$(ChirographMicrosoftExtensionsHttpVersion)' != '' and @(_ChirographOpenApiGeneratorUsed->AnyHaveMetadataValue('Identity', 'Kiota')) == 'true' and @(_ChirographOpenApiGeneratorUsed->AnyHaveMetadataValue('Identity', 'Refitter')) != 'true' and @(PackageReference->AnyHaveMetadataValue('Identity', 'Microsoft.Extensions.Http.Resilience')) != 'true' and @(PackageReference->AnyHaveMetadataValue('Identity', 'Microsoft.Extensions.ServiceDiscovery')) != 'true' and @(_ChirographImplicitPackageReference->AnyHaveMetadataValue('Identity', 'Duende.AccessTokenManagement')) != 'true'"
+      Condition="'$(ChirographMicrosoftExtensionsHttpVersion)' != '' and (@(_ChirographOpenApiGeneratorUsed->AnyHaveMetadataValue('Identity', 'Kiota')) == 'true' or @(_ChirographOpenApiGeneratorUsed->AnyHaveMetadataValue('Identity', 'Corvus')) == 'true') and @(_ChirographOpenApiGeneratorUsed->AnyHaveMetadataValue('Identity', 'Refitter')) != 'true' and @(PackageReference->AnyHaveMetadataValue('Identity', 'Microsoft.Extensions.Http.Resilience')) != 'true' and @(PackageReference->AnyHaveMetadataValue('Identity', 'Microsoft.Extensions.ServiceDiscovery')) != 'true' and @(_ChirographImplicitPackageReference->AnyHaveMetadataValue('Identity', 'Duende.AccessTokenManagement')) != 'true'"
     />
+
+    <!--
+        The registration of an AsyncApiClient is written against Microsoft.Extensions.DependencyInjection.Abstractions, which a project
+        gets here when nothing else brings it: it targets a framework before .NET 11, whose base framework has the package (NU1510
+        otherwise), references no Microsoft.Extensions package, has none added above, and isn't a web or worker application. Any other
+        has the package already, from its framework or its packages, at a version that can be newer than the one packed here (NU1605,
+        a downgrade).
+    -->
+    <_ChirographMicrosoftExtensionsPackage Include="@(PackageReference->StartsWith('Microsoft.Extensions.'));@(_ChirographImplicitPackageReference->StartsWith('Microsoft.Extensions.'))" />
+    <_ChirographImplicitPackageReference
+      Include="Microsoft.Extensions.DependencyInjection.Abstractions"
+      Version="$(ChirographMicrosoftExtensionsDependencyInjectionAbstractionsVersion)"
+      Condition="'$(ChirographMicrosoftExtensionsDependencyInjectionAbstractionsVersion)' != '' and @(_ChirographOpenApiGeneratorUsed->AnyHaveMetadataValue('Identity', 'CorvusAsyncApi')) == 'true' and '$(TargetFramework)' != '' and !$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net11.0')) and '$(UsingMicrosoftNETSdkWeb)' != 'true' and '$(UsingMicrosoftNETSdkWorker)' != 'true' and @(_ChirographOpenApiGeneratorUsed->AnyHaveMetadataValue('Identity', 'Refitter')) != 'true' and @(_ChirographImplicitPackageReference->AnyHaveMetadataValue('Identity', 'Duende.AccessTokenManagement')) != 'true' and @(_ChirographMicrosoftExtensionsPackage->AnyHaveMetadataValue('Identity', 'True')) != 'true'"
+    />
+    <_ChirographMicrosoftExtensionsPackage Remove="@(_ChirographMicrosoftExtensionsPackage)" />
   </ItemGroup>
 
   <!--
@@ -208,7 +288,7 @@
       comes from Joinery.Dovetail.props, which a package reference imports before this file. The client's metadata comes along
       (KeepMetadata is ignored at evaluation): the template only uses ClientName, Namespace (defaulted above) and ChirographVersion.
   -->
-  <ItemGroup Condition="'@(OpenApiClient)' != '' and '$(DovetailTemplateMetadataTokens)' == 'true' and '$(ChirographGenerateDovetailJoint)' == 'true'">
+  <ItemGroup Condition="'@(_ChirographOpenApiClient)' != '' and '$(DovetailTemplateMetadataTokens)' == 'true' and '$(ChirographGenerateDovetailJoint)' == 'true'">
     <DovetailTemplate Include="@(_ChirographOpenApiClient->WithMetadataValue('ClientNameIsValid', 'true')->'Chirograph.%(ClientName)')">
       <File>$(MSBuildThisFileDirectory)templates/OpenApiClientJoint.cs.template</File>
       <ChirographVersion>$(ChirographVersion)</ChirographVersion>
@@ -232,7 +312,7 @@
     Name="ChirographGenerateOpenApiClients"
     BeforeTargets="CoreCompile;BeforeCompile"
     DependsOnTargets="_ChirographGenerateOpenApiClients;_ChirographCompileOpenApiClients"
-    Condition="'@(OpenApiClient)' != ''"
+    Condition="'@(_ChirographOpenApiClient)' != ''"
   />
 
   <!--
@@ -275,8 +355,15 @@
         <!-- a JSON boolean for Refitter's settings file, and nothing for Kiota, so the setting never generates a Kiota client again -->
         <RefitterOptionalParameters Condition="'%(_ChirographOpenApiClient.Generator)' == 'Refitter'">false</RefitterOptionalParameters>
         <RefitterOptionalParameters Condition="'%(_ChirographOpenApiClient.Generator)' == 'Refitter' and '%(_ChirographOpenApiClient.OptionalParameters)' == 'true'">true</RefitterOptionalParameters>
-        <Document>%(_ChirographOpenApiClient.ClientDirectory)openapi%(_ChirographOpenApiClient.DocumentExtension)</Document>
-        <DownloadedDocument>%(_ChirographOpenApiClient.ClientDirectory)download/openapi%(_ChirographOpenApiClient.DocumentExtension)</DownloadedDocument>
+        <!-- the document is named after its kind: openapi.json, asyncapi.yaml -->
+        <Document>%(_ChirographOpenApiClient.ClientDirectory)$([System.String]::Copy('%(_ChirographOpenApiClient.Api)').ToLowerInvariant())%(_ChirographOpenApiClient.DocumentExtension)</Document>
+        <DownloadedDocument>%(_ChirographOpenApiClient.ClientDirectory)download/$([System.String]::Copy('%(_ChirographOpenApiClient.Api)').ToLowerInvariant())%(_ChirographOpenApiClient.DocumentExtension)</DownloadedDocument>
+        <!-- Corvus: the registration of the classes it generated, written beside them once it has run -->
+        <CorvusClientsFile Condition="$([System.String]::Copy('%(_ChirographOpenApiClient.Generator)').StartsWith('Corvus'))">%(_ChirographOpenApiClient.ClientDirectory)generated/%(_ChirographOpenApiClient.ClientName)Clients.g.cs</CorvusClientsFile>
+        <!-- an AsyncApiClient has no options: its transport is the application's -->
+        <GeneratedOptionsFile Condition="'%(_ChirographOpenApiClient.Api)' == 'AsyncApi'" />
+        <!-- the mode corvusjson asyncapi-generate is given, which is lower case -->
+        <CorvusMode Condition="'%(_ChirographOpenApiClient.Api)' == 'AsyncApi'">$([System.String]::Copy('%(_ChirographOpenApiClient.Mode)').ToLowerInvariant())</CorvusMode>
       </_ChirographOpenApiClient>
     </ItemGroup>
   </Target>
@@ -284,32 +371,52 @@
   <!-- Checks each client, and creates its folder. -->
   <Target Name="_ChirographCheckOpenApiClients" DependsOnTargets="_ChirographLocateOpenApiClients">
     <PropertyGroup>
-      <_ChirographOpenApiGenerators>;@(_ChirographOpenApiGenerator);</_ChirographOpenApiGenerators>
+      <!-- the generators of each kind of document, as ;<name>; -->
+      <_ChirographOpenApiGenerators>;@(_ChirographOpenApiGenerator->WithMetadataValue('Api', ''));</_ChirographOpenApiGenerators>
+      <_ChirographAsyncApiGenerators>;@(_ChirographOpenApiGenerator->WithMetadataValue('Api', 'AsyncApi'));</_ChirographAsyncApiGenerators>
     </PropertyGroup>
     <Error
-      Condition="'%(_ChirographOpenApiClient.Generator)' == '' or !$(_ChirographOpenApiGenerators.Contains(';%(_ChirographOpenApiClient.Generator);'))"
+      Condition="'%(_ChirographOpenApiClient.Api)' == 'OpenApi' and ('%(_ChirographOpenApiClient.Generator)' == '' or !$(_ChirographOpenApiGenerators.Contains(';%(_ChirographOpenApiClient.Generator);')))"
       Code="CHIRO100"
       HelpLink="$(_ChirographDiagnosticsUrl)#chiro100"
-      Text="The OpenApiClient '%(_ChirographOpenApiClient.Identity)' has Generator '%(_ChirographOpenApiClient.Generator)': set it to Kiota or Refitter."
+      Text="The OpenApiClient '%(_ChirographOpenApiClient.Identity)' has Generator '%(_ChirographOpenApiClient.Generator)': set it to Kiota, Refitter or Corvus."
+    />
+    <Error
+      Condition="'%(_ChirographOpenApiClient.Api)' == 'AsyncApi' and !$(_ChirographAsyncApiGenerators.Contains(';%(_ChirographOpenApiClient.Generator);'))"
+      Code="CHIRO100"
+      HelpLink="$(_ChirographDiagnosticsUrl)#chiro100"
+      Text="The AsyncApiClient '%(_ChirographOpenApiClient.Identity)' has Generator '%(_ChirographOpenApiClient.DeclaredGenerator)': set it to Corvus, or leave it out."
+    />
+    <Error
+      Condition="'%(_ChirographOpenApiClient.Api)' == 'AsyncApi' and '%(_ChirographOpenApiClient.Kind)' == 'Project'"
+      Code="CHIRO111"
+      HelpLink="$(_ChirographDiagnosticsUrl)#chiro111"
+      Text="The AsyncApiClient '%(_ChirographOpenApiClient.ClientName)' names the project '%(_ChirographOpenApiClient.Identity)': an AsyncAPI document comes from a file or a URL."
+    />
+    <Error
+      Condition="'%(_ChirographOpenApiClient.Api)' == 'AsyncApi' and '%(_ChirographOpenApiClient.CorvusMode)' != 'producer' and '%(_ChirographOpenApiClient.CorvusMode)' != 'consumer' and '%(_ChirographOpenApiClient.CorvusMode)' != 'both'"
+      Code="CHIRO112"
+      HelpLink="$(_ChirographDiagnosticsUrl)#chiro112"
+      Text="The AsyncApiClient '%(_ChirographOpenApiClient.ClientName)' has Mode '%(_ChirographOpenApiClient.Mode)': set it to Producer, Consumer or Both, or leave it out."
     />
     <Error
       Condition="'%(_ChirographOpenApiClient.ClientNameIsValid)' != 'true'"
       Code="CHIRO101"
       HelpLink="$(_ChirographDiagnosticsUrl)#chiro101"
-      Text="The OpenApiClient '%(_ChirographOpenApiClient.Identity)' has ClientName '%(_ChirographOpenApiClient.ClientName)': set it to the name of the client, a C# identifier."
+      Text="The %(_ChirographOpenApiClient.ItemName) '%(_ChirographOpenApiClient.Identity)' has ClientName '%(_ChirographOpenApiClient.ClientName)': set it to the name of the client, a C# identifier."
     />
     <!-- batched on the name, so each batch holds the clients that share it -->
     <Error
       Condition="'%(_ChirographOpenApiClient.ClientName)' != '' and @(_ChirographOpenApiClient->Count()) &gt; 1"
       Code="CHIRO108"
       HelpLink="$(_ChirographDiagnosticsUrl)#chiro108"
-      Text="The OpenApiClient items '@(_ChirographOpenApiClient, ', ')' have the same ClientName '%(_ChirographOpenApiClient.ClientName)': give each client a name of its own."
+      Text="The client items '@(_ChirographOpenApiClient, ', ')' have the same ClientName '%(_ChirographOpenApiClient.ClientName)': give each client a name of its own."
     />
     <Error
       Condition="'%(_ChirographOpenApiClient.Kind)' == 'File' and !Exists('%(_ChirographOpenApiClient.Source)')"
       Code="CHIRO102"
       HelpLink="$(_ChirographDiagnosticsUrl)#chiro102"
-      Text="The OpenAPI document '%(_ChirographOpenApiClient.Identity)' of the OpenApiClient '%(_ChirographOpenApiClient.ClientName)' does not exist."
+      Text="The %(_ChirographOpenApiClient.ApiName) document '%(_ChirographOpenApiClient.Identity)' of the %(_ChirographOpenApiClient.ItemName) '%(_ChirographOpenApiClient.ClientName)' does not exist."
     />
     <!--
         Each value of each client's Authentication (batching splits the ; list), checked against the values the SDK knows,
@@ -348,6 +455,8 @@
       <_ChirographOpenApiClientName>%(_ChirographOpenApiClient.ClientName)</_ChirographOpenApiClientName>
       <_ChirographOpenApiDocumentName>%(_ChirographOpenApiClient.DocumentName)</_ChirographOpenApiDocumentName>
       <_ChirographOpenApiClientIdentity>%(_ChirographOpenApiClient.Identity)</_ChirographOpenApiClientIdentity>
+      <_ChirographOpenApiItemName>%(_ChirographOpenApiClient.ItemName)</_ChirographOpenApiItemName>
+      <_ChirographOpenApiApi>%(_ChirographOpenApiClient.ApiName)</_ChirographOpenApiApi>
       <_ChirographOpenApiServerPath Condition="'$(_ChirographOpenApiKind)' == 'Project'">%(_ChirographOpenApiClient.FullPath)</_ChirographOpenApiServerPath>
     </PropertyGroup>
 
@@ -420,13 +529,13 @@
       Condition="'$(_ChirographOpenApiKind)' == 'Url' and '$(_ChirographOpenApiDownload)' == 'true' and !Exists('$(_ChirographOpenApiDownloaded)') and Exists('$(_ChirographOpenApiCache)')"
       Code="CHIRO104"
       HelpLink="$(_ChirographDiagnosticsUrl)#chiro104"
-      Text="The OpenAPI document of the OpenApiClient '$(_ChirographOpenApiClientName)' could not be downloaded from '$(_ChirographOpenApiClientIdentity)': the client is generated from the cached copy, '$(_ChirographOpenApiCache)'."
+      Text="The $(_ChirographOpenApiApi) document of the $(_ChirographOpenApiItemName) '$(_ChirographOpenApiClientName)' could not be downloaded from '$(_ChirographOpenApiClientIdentity)': the client is generated from the cached copy, '$(_ChirographOpenApiCache)'."
     />
     <Error
       Condition="'$(_ChirographOpenApiKind)' == 'Url' and !Exists('$(_ChirographOpenApiDownloaded)') and !Exists('$(_ChirographOpenApiCache)')"
       Code="CHIRO105"
       HelpLink="$(_ChirographDiagnosticsUrl)#chiro105"
-      Text="The OpenAPI document of the OpenApiClient '$(_ChirographOpenApiClientName)' could not be downloaded from '$(_ChirographOpenApiClientIdentity)', and there is no cached copy."
+      Text="The $(_ChirographOpenApiApi) document of the $(_ChirographOpenApiItemName) '$(_ChirographOpenApiClientName)' could not be downloaded from '$(_ChirographOpenApiClientIdentity)', and there is no cached copy."
     />
     <!-- a download updates the cache when it differs from it -->
     <GetFileHash Condition="'$(_ChirographOpenApiKind)' == 'Url' and Exists('$(_ChirographOpenApiDownloaded)')" Files="$(_ChirographOpenApiDownloaded)">
@@ -466,6 +575,8 @@
       <_ChirographOpenApiKind />
       <_ChirographOpenApiClientName />
       <_ChirographOpenApiClientIdentity />
+      <_ChirographOpenApiItemName />
+      <_ChirographOpenApiApi />
       <_ChirographOpenApiDownloadDirectory />
       <_ChirographOpenApiCache />
       <_ChirographOpenApiUpdateCache />
@@ -489,7 +600,7 @@
   <Target Name="_ChirographWriteOpenApiClientSettings" DependsOnTargets="_ChirographFindOpenApiTools;ResolveAssemblyReferences">
     <WriteLinesToFile
       File="%(_ChirographOpenApiClient.SettingsFile)"
-      Lines="Generator=%(_ChirographOpenApiClient.Generator);Version=%(_ChirographOpenApiClient.ToolVersion);ClientName=%(_ChirographOpenApiClient.ClientName);Namespace=%(_ChirographOpenApiClient.Namespace);OptionalParameters=%(_ChirographOpenApiClient.RefitterOptionalParameters);Options=$([MSBuild]::Escape('%(_ChirographOpenApiClient.Options)'))"
+      Lines="Generator=%(_ChirographOpenApiClient.Generator);Version=%(_ChirographOpenApiClient.ToolVersion);ClientName=%(_ChirographOpenApiClient.ClientName);Namespace=%(_ChirographOpenApiClient.Namespace);OptionalParameters=%(_ChirographOpenApiClient.RefitterOptionalParameters);Mode=%(_ChirographOpenApiClient.CorvusMode);Options=$([MSBuild]::Escape('%(_ChirographOpenApiClient.Options)'))"
       Overwrite="true"
       WriteOnlyWhenDifferent="true"
     />
@@ -530,7 +641,7 @@
         Template="$(MSBuildThisFileDirectory)templates/%(Generator)Registration.cs.template"
       />
       <_ChirographOpenApiClientRegistration
-        Include="@(_ChirographOpenApiClient->'%(GeneratedOptionsFile)')"
+        Include="@(_ChirographOpenApiClient->WithMetadataValue('Api', 'OpenApi')->'%(GeneratedOptionsFile)')"
         Template="$(MSBuildThisFileDirectory)templates/OpenApiClientOptions.cs.template"
       />
       <!-- the client's service-discovery block: an element, since its condition reads the client's metadata -->
@@ -597,7 +708,7 @@
         <ToolVersion>$(_ChirographOpenApiToolVersion)</ToolVersion>
         <ToolPath>$(_ChirographOpenApiToolPath)</ToolPath>
         <!-- the tools run on the newest runtime installed when .NET 10 is not -->
-        <Command>&quot;$(_ChirographOpenApiDotnet)&quot; exec --roll-forward Major &quot;$(_ChirographOpenApiToolPath)&quot; $(_ChirographOpenApiArguments.Replace('{Document}', '%(_ChirographOpenApiClient.Document)').Replace('{ClientName}', '%(_ChirographOpenApiClient.ClientName)').Replace('{Namespace}', '%(_ChirographOpenApiClient.Namespace)').Replace('{GeneratedDirectory}', $([System.String]::Copy('%(_ChirographOpenApiClient.GeneratedDirectory)').TrimEnd('/'))).Replace('{RefitterSettingsFile}', '%(_ChirographOpenApiClient.RefitterSettingsFile)')) %(_ChirographOpenApiClient.Options)</Command>
+        <Command>&quot;$(_ChirographOpenApiDotnet)&quot; exec --roll-forward Major &quot;$(_ChirographOpenApiToolPath)&quot; $(_ChirographOpenApiArguments.Replace('{Document}', '%(_ChirographOpenApiClient.Document)').Replace('{ClientName}', '%(_ChirographOpenApiClient.ClientName)').Replace('{Namespace}', '%(_ChirographOpenApiClient.Namespace)').Replace('{GeneratedDirectory}', $([System.String]::Copy('%(_ChirographOpenApiClient.GeneratedDirectory)').TrimEnd('/'))).Replace('{RefitterSettingsFile}', '%(_ChirographOpenApiClient.RefitterSettingsFile)').Replace('{Mode}', '%(_ChirographOpenApiClient.CorvusMode)')) %(_ChirographOpenApiClient.Options)</Command>
       </_ChirographOpenApiClient>
       <_ChirographPackageFolder Remove="@(_ChirographPackageFolder)" />
       <_ChirographOpenApiTool Remove="@(_ChirographOpenApiTool)" />
@@ -613,15 +724,19 @@
     <PropertyGroup>
       <_ChirographOpenApiGenerator>%(_ChirographOpenApiClient.Generator)</_ChirographOpenApiGenerator>
       <_ChirographOpenApiGeneratedDirectory>%(_ChirographOpenApiClient.GeneratedDirectory)</_ChirographOpenApiGeneratedDirectory>
+      <!-- the generator as the project names it: Corvus, for an AsyncApiClient too -->
+      <_ChirographOpenApiGeneratorName>$(_ChirographOpenApiGenerator)</_ChirographOpenApiGeneratorName>
+      <_ChirographOpenApiGeneratorName Condition="'%(_ChirographOpenApiClient.Api)' == 'AsyncApi'">Corvus</_ChirographOpenApiGeneratorName>
+      <_ChirographOpenApiIsCorvus>$(_ChirographOpenApiGenerator.StartsWith('Corvus'))</_ChirographOpenApiIsCorvus>
     </PropertyGroup>
     <Error
       Condition="'%(_ChirographOpenApiClient.ToolPath)' == ''"
       Code="CHIRO106"
       HelpLink="$(_ChirographDiagnosticsUrl)#chiro106"
-      Text="The $(_ChirographOpenApiGenerator) tool the OpenApiClient '%(_ChirographOpenApiClient.ClientName)' is generated with was not found in the packages folders ($(NuGetPackageFolders)): restore the project."
+      Text="The $(_ChirographOpenApiGeneratorName) tool the %(_ChirographOpenApiClient.ItemName) '%(_ChirographOpenApiClient.ClientName)' is generated with was not found in the packages folders ($(NuGetPackageFolders)): restore the project."
     />
 
-    <Message Importance="high" Text="Generating the OpenAPI client %(_ChirographOpenApiClient.ClientName) with $(_ChirographOpenApiGenerator)" />
+    <Message Importance="high" Text="Generating the %(_ChirographOpenApiClient.ApiName) client %(_ChirographOpenApiClient.ClientName) with $(_ChirographOpenApiGeneratorName)" />
     <RemoveDir Directories="$(_ChirographOpenApiGeneratedDirectory)" />
     <MakeDir Directories="$(_ChirographOpenApiGeneratedDirectory)" />
     <!--
@@ -632,7 +747,7 @@
     <Exec
       Command="%(_ChirographOpenApiClient.Command)"
       WorkingDirectory="%(_ChirographOpenApiClient.ClientDirectory)"
-      EnvironmentVariables="KIOTA_CLI_TELEMETRY_OPTOUT=true;KIOTA_OFFLINE_ENABLED=true;DOTNET_CLI_TELEMETRY_OPTOUT=1"
+      EnvironmentVariables="KIOTA_CLI_TELEMETRY_OPTOUT=true;KIOTA_OFFLINE_ENABLED=true;DOTNET_CLI_TELEMETRY_OPTOUT=1;NO_COLOR=1"
       IgnoreStandardErrorWarningFormat="true"
       IgnoreExitCode="true"
       ConsoleToMSBuild="true"
@@ -646,10 +761,39 @@
       Condition="'$(_ChirographOpenApiExitCode)' != '0'"
       Code="CHIRO107"
       HelpLink="$(_ChirographDiagnosticsUrl)#chiro107"
-      Text="$(_ChirographOpenApiGenerator) could not generate the OpenAPI client %(_ChirographOpenApiClient.ClientName) (exit code $(_ChirographOpenApiExitCode)):%0A@(_ChirographOpenApiOutput, '%0A')"
+      Text="$(_ChirographOpenApiGeneratorName) could not generate the %(_ChirographOpenApiClient.ApiName) client %(_ChirographOpenApiClient.ClientName) (exit code $(_ChirographOpenApiExitCode)):%0A@(_ChirographOpenApiOutput, '%0A')"
+    />
+    <!--
+        Corvus names its classes after the tags and operations of the document, so what there is to register is known only now:
+        WriteCorvusClients (src/Chirograph.Build.Tasks) finds the classes and writes <ClientName>Clients.g.cs beside them, which the
+        registration calls. Corvus's lock file holds the time it ran and nothing the build reads, so it goes. A document Corvus reads
+        nothing from is not an error to it (exit code 0, no files), and is one here.
+    -->
+    <ItemGroup Condition="'$(_ChirographOpenApiIsCorvus)' == 'true'">
+      <_ChirographCorvusLockFile Include="$(_ChirographOpenApiGeneratedDirectory)corvusjson-*.lock" />
+    </ItemGroup>
+    <Delete Condition="'$(_ChirographOpenApiIsCorvus)' == 'true'" Files="@(_ChirographCorvusLockFile)" />
+    <WriteCorvusClients
+      Condition="'$(_ChirographOpenApiIsCorvus)' == 'true'"
+      Api="%(_ChirographOpenApiClient.Api)"
+      GeneratedDirectory="$(_ChirographOpenApiGeneratedDirectory)"
+      OutputFile="%(_ChirographOpenApiClient.CorvusClientsFile)"
+      Namespace="%(_ChirographOpenApiClient.Namespace)"
+      ClientName="%(_ChirographOpenApiClient.ClientName)"
+      ChirographVersion="$(ChirographVersion)"
+    >
+      <Output TaskParameter="Clients" ItemName="_ChirographCorvusClient" />
+    </WriteCorvusClients>
+    <Error
+      Condition="'$(_ChirographOpenApiIsCorvus)' == 'true' and '@(_ChirographCorvusClient)' == ''"
+      Code="CHIRO110"
+      HelpLink="$(_ChirographDiagnosticsUrl)#chiro110"
+      Text="Corvus generated nothing to register for the %(_ChirographOpenApiClient.ItemName) '%(_ChirographOpenApiClient.ClientName)' from the %(_ChirographOpenApiClient.ApiName) document '%(_ChirographOpenApiClient.Identity)': check that the document is valid and has operations."
     />
     <ItemGroup>
       <_ChirographOpenApiOutput Remove="@(_ChirographOpenApiOutput)" />
+      <_ChirographCorvusLockFile Remove="@(_ChirographCorvusLockFile)" />
+      <_ChirographCorvusClient Remove="@(_ChirographCorvusClient)" />
     </ItemGroup>
     <Touch Files="%(_ChirographOpenApiClient.StampFile)" AlwaysCreate="true" />
   </Target>

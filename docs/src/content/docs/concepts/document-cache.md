@@ -3,7 +3,7 @@ title: Document cache
 description: How a URL source keeps its last download, falls back to it when the URL can't be reached, and how committing it and UpdateDocumentCache decide when an API change reaches the client.
 tags: [msbuild]
 sidebar:
-    order: 4
+    order: 5
 ---
 
 The document cache is the last document a [URL source](../sources/) downloaded. Only URL sources have one: a file is its own document,

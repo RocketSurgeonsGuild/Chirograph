@@ -5,7 +5,7 @@
         <Copyright>Copyright Rocket Surgeons Guild © $([System.DateTime]::Now.ToString('yyyy'))</Copyright>
         <Authors>David Driscoll,Rocket Surgeons Guild contributors</Authors>
         <PackageProjectUrl>https://rocketsurgeonsguild.github.io/Chirograph/</PackageProjectUrl>
-        <Description>Typed HTTP clients generated from OpenAPI documents at build time: one MSBuild item, a Kiota or Refitter client, registered with IHttpClientFactory.</Description>
+        <Description>Typed HTTP clients generated from OpenAPI documents at build time: one MSBuild item, a Kiota, Refitter or Corvus client, registered with IHttpClientFactory.</Description>
         <!-- Tags every Chirograph package shares; each project appends its own with $(PackageTags);... -->
         <PackageTags>chirograph;openapi</PackageTags>
         <PackageIcon>images/chirograph-icon.png</PackageIcon>

@@ -2,7 +2,7 @@
 title: Compared with
 description: Where Chirograph sits among OpenApiReference, Kiota and Refitter's own build integrations, hand-written targets, and generators that ship their own code generation.
 sidebar:
-    order: 6
+    order: 7
 ---
 
 Chirograph is the MSBuild layer for the two generators .NET teams already choose: Kiota, and [Refit](https://github.com/reactiveui/refit)

@@ -1,0 +1,40 @@
+﻿{
+  DovetailTemplate: {},
+  PackageDownload: {
+    Corvus.Json.Cli: {
+      Arguments: openapi-client "{Document}" --rootNamespace {Namespace} --clientName {ClientName} --outputPath "{GeneratedDirectory}" --force,
+      PackageId: Corvus.Json.Cli,
+      Tool: Corvus.Json.Cli.dll,
+      Version: [{pin: Corvus.Json.Cli}]
+    }
+  },
+  PackageReference: {
+    Corvus.Text.Json.OpenApi.HttpTransport: {
+      IsImplicitlyDefined: true,
+      Version: {pin: Corvus.Text.Json.OpenApi.HttpTransport}
+    },
+    Microsoft.Extensions.Http: {
+      IsImplicitlyDefined: true,
+      Version: {pin: Microsoft.Extensions.Http}
+    }
+  },
+  ProjectReference: {},
+  Properties: {
+    ChirographAzureIdentityVersion: {pin: Azure.Identity},
+    ChirographCorvusAsyncApiVersion: {pin: Corvus.Text.Json.AsyncApi},
+    ChirographCorvusOpenApiVersion: {pin: Corvus.Text.Json.OpenApi.HttpTransport},
+    ChirographCorvusVersion: {pin: Corvus.Json.Cli},
+    ChirographDuendeAccessTokenManagementVersion: {pin: Duende.AccessTokenManagement},
+    ChirographGenerateDovetailJoint: true,
+    ChirographKiotaBundleVersion: {pin: Microsoft.Kiota.Bundle},
+    ChirographKiotaVersion: {pin: Microsoft.OpenApi.Kiota},
+    ChirographMicrosoftExtensionsDependencyInjectionAbstractionsVersion: {pin: Microsoft.Extensions.DependencyInjection.Abstractions},
+    ChirographMicrosoftExtensionsHttpVersion: {pin: Microsoft.Extensions.Http},
+    ChirographOptionalParameters: false,
+    ChirographRefitterVersion: {pin: Refitter},
+    ChirographRefitVersion: {pin: Refit.HttpClientFactory},
+    ChirographServiceDiscovery: true,
+    ChirographUpdateOpenApiDocumentCache: true,
+    ChirographVersion: {chirograph-version}
+  }
+}
