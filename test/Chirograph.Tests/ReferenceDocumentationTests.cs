@@ -90,7 +90,7 @@ public partial class ReferenceDocumentationTests() : LoggerTest<TestRecord>(Test
                     .Select(z => (Attributes: z.Groups["attributes"].Value, Severity: z.Groups["severity"].Value.ToLowerInvariant()))
                     .Select(z => (Code: CodeAttribute().Match(z.Attributes).Groups["value"].Value, z.Severity, HelpLink: HelpLinkAttribute().Match(z.Attributes).Groups["value"].Value))
                     .Where(z => z.Code.Length > 0)
-                     // a code raised in two places, as CHIRO100 is for the two kinds of item, is one row
+                    // a code raised in two places, as CHIRO100 is for the two kinds of item, is one row
                     .Distinct()
                     .OrderBy(z => z.Code, StringComparer.Ordinal)
                     .ToArray();
