@@ -1,9 +1,9 @@
 ---
 title: Generated code
 description: The files Chirograph writes for each client in obj, which of them are compiled, and the shape of the generated Add<ClientName>() registration and <ClientName>Options.
-tags: [msbuild, kiota, refitter]
+tags: [msbuild, kiota, refitter, corvus]
 sidebar:
-    order: 4
+    order: 5
 ---
 
 For a client `RocketsClient` in namespace `MyApp.Rockets`, everything is in
@@ -12,17 +12,17 @@ into the project, and nothing there is meant to be committed.
 
 ## The folder
 
-| File                                            | What it is                                                                                                                                                                               | Compiled |
-| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| `generated/**`                                  | The generator's output. Kiota: the `RocketsClient` class, its request builders and models, and `kiota-lock.json`. Refitter: `RocketsClient.cs`, with `IRocketsClient` and its contracts. | `*.cs`   |
-| `RocketsClientServiceCollectionExtensions.g.cs` | The [registration](#the-registration).                                                                                                                                                   | yes      |
-| `RocketsClientOptions.g.cs`                     | The [options](#the-options) the registration reads, with their connection-string parser and validation.                                                                                  | yes      |
-| `RocketsClient.schema.json`                     | The schema of the client's `Clients:RocketsClient` section, for [Optionary](../../guides/with-optionary/). Not written with `ChirographOptionarySchema=false`.                           | no       |
-| `openapi.json`, `openapi.yaml` or `openapi.yml` | The client's copy of its document, written only when the content changes.                                                                                                                | no       |
-| `settings.txt`                                  | The generator, its version, `ClientName`, `Namespace` and `Options`, written only when they change.                                                                                      | no       |
-| `generated.stamp`                               | Touched after each generation. The generator runs again when the document's copy or `settings.txt` is newer.                                                                             | no       |
-| `RocketsClient.refitter`                        | Refitter only: the settings file Refitter runs with.                                                                                                                                     | no       |
-| `download/`                                     | URL only: the last download, before it is compared with the cache.                                                                                                                       | no       |
+| File                                            | What it is                                                                                                                                                                                                                                                                                                                                                                                   | Compiled |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| `generated/**`                                  | The generator's output. Kiota: the `RocketsClient` class, its request builders and models, and `kiota-lock.json`. Refitter: `RocketsClient.cs`, with `IRocketsClient` and its contracts. Corvus: a class and an interface for each tag, the types of each operation, the models, and `RocketsClientClients.g.cs`, which Chirograph writes there once Corvus has run to register the classes. | `*.cs`   |
+| `RocketsClientServiceCollectionExtensions.g.cs` | The [registration](#the-registration).                                                                                                                                                                                                                                                                                                                                                       | yes      |
+| `RocketsClientOptions.g.cs`                     | The [options](#the-options) the registration reads, with their connection-string parser and validation.                                                                                                                                                                                                                                                                                      | yes      |
+| `RocketsClient.schema.json`                     | The schema of the client's `Clients:RocketsClient` section, for [Optionary](../../guides/with-optionary/). Not written with `ChirographOptionarySchema=false`.                                                                                                                                                                                                                               | no       |
+| `openapi.json`, `openapi.yaml` or `openapi.yml` | The client's copy of its document, written only when the content changes.                                                                                                                                                                                                                                                                                                                    | no       |
+| `settings.txt`                                  | The generator, its version, `ClientName`, `Namespace` and `Options`, written only when they change.                                                                                                                                                                                                                                                                                          | no       |
+| `generated.stamp`                               | Touched after each generation. The generator runs again when the document's copy or `settings.txt` is newer.                                                                                                                                                                                                                                                                                 | no       |
+| `RocketsClient.refitter`                        | Refitter only: the settings file Refitter runs with.                                                                                                                                                                                                                                                                                                                                         | no       |
+| `download/`                                     | URL only: the last download, before it is compared with the cache.                                                                                                                                                                                                                                                                                                                           | no       |
 
 Every file here is added to `FileWrites`, so `dotnet clean` removes them all, `generated.stamp` included, and the next build
 generates the client again. A `DocumentCache` in the project is not in this folder, and a clean leaves it alone.
@@ -126,6 +126,30 @@ project's usings are. The `GeneratedCode` version is the version of Chirograph t
 
 The class name, the method name and its parameters and the return type are public API. The `SectionKey` and
 `ConnectionStringKey` constants are internal, for the project's own code. The body can change between releases.
+
+Corvus's registration is Kiota's up to the client itself: the same options, named `HttpClient`, certificate, resilience,
+authentication handler and service discovery. In place of the typed client it registers the transport, and the classes Corvus
+generated:
+
+```csharp
+services.TryAddKeyedSingleton<IApiTransport>("RocketsClient", (provider, _) =>
+{
+    var options = Options(provider);
+    // the authentication provider of the container, unless the options configure an authentication
+    IApiTransport transport = new RocketsClientTransport(
+        provider.GetRequiredService<IHttpClientFactory>(),
+        options.Authentication == RocketsClientAuthentication.None ? Resolve<IHttpAuthenticationProvider>(provider) : null);
+    return options.ConfigureTransport is { } configure ? configure(provider, transport) : transport;
+});
+// RocketsClientClients.g.cs: one TryAddSingleton for each client class, over that transport
+RocketsClientClients.Register(services);
+```
+
+`RocketsClientTransport` creates the named `HttpClient` for each request, so the singletons get the factory's handlers as they
+rotate.
+
+An [`AsyncApiClient`](../asyncapiclient/) has the same folder without the options and the schema, with `asyncapi.json` (or `.yaml`)
+as its document, and a registration that only registers what Corvus generated. See [AsyncAPI](../../concepts/asyncapi/).
 
 ## The options
 

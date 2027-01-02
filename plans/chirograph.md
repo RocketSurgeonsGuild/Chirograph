@@ -80,7 +80,8 @@ The plan was asked to be one file, so this glossary lives here rather than in a 
 
 ### Non-goals (1.0)
 
-- Generators other than Kiota and Refitter (NSwag, AutoSDK, openapi-generator), and a pluggable generator model.
+- Generators other than Kiota and Refitter (NSwag, AutoSDK, openapi-generator), and a pluggable generator model. Corvus was added
+  after this plan, as a third generator and for AsyncAPI documents: see [Corvus](#corvus-added-after-10-was-planned).
 - An in-process Roslyn source generator. The generators are external tools, run as processes.
 - Committing generated code to the repository. It stays in `obj`. Only the document cache can be committed.
 - Supporting `netstandard2.0` or .NET Framework consumers, and .NET 8. They are not blocked, but untested and undocumented.
@@ -839,3 +840,20 @@ Done before finishing, on 2026-11-15:
 - **NuGet IDs:** `Chirograph`, `Chirograph.Sdk` and `Chirograph.Dovetail` returned 404 on nuget.org (available).
 - **The packaging claim:** the throwaway probe described in [§1](#1-packaging-an-msbuild-sdk-only), run in the session's scratch
   directory. Nothing was created in any repository.
+
+## Corvus (added after 1.0 was planned)
+
+[Corvus.JsonSchema](https://github.com/corvus-dotnet/Corvus.JsonSchema) generates HTTP clients from OpenAPI documents and messaging
+code from AsyncAPI documents with one tool, `Corvus.Json.Cli`. Chirograph runs it as it runs the other two, and the decisions above
+hold for it. What is particular to it:
+
+- **A third `Generator`, `Corvus`**, for `OpenApiClient`. Corvus names its client classes after the tags of the document, so the
+  registration can't be a template alone: the `WriteCorvusClients` task reads the generated code once the tool has run and writes
+  `<ClientName>Clients.g.cs`, which registers each class. The registration is otherwise Kiota's, over a transport that takes a named
+  `HttpClient` from the factory for each request, so the classes are singletons.
+- **A second item, `AsyncApiClient`**, for the producers and consumers of an AsyncAPI document. It is folded into the same private
+  item as `OpenApiClient`, so the sources (a file or a URL), the cache, incrementality and the diagnostics are shared. It has no
+  options, no schema and no configuration: the `IMessageTransport` of the broker is the application's to register. A server project
+  is not a source (`CHIRO111`), as nothing writes an AsyncAPI document when a project builds.
+- **`CHIRO110`**, since Corvus exits without an error and without code for a document it can't use.
+- **Not done:** Corvus's server stubs (`openapi-server`) and callbacks, and starting consumers. Chirograph generates clients.

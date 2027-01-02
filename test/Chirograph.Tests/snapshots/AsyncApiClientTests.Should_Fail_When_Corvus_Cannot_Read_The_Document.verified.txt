@@ -1,0 +1,4 @@
+﻿[
+  CHIRO107: Corvus could not generate the AsyncAPI client RocketsEvents (exit code 1):
+Error: Unsupported AsyncAPI version: 9.0.0
+]

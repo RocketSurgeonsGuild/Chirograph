@@ -1,0 +1,3 @@
+﻿[
+  CHIRO112: The AsyncApiClient 'RocketsEvents' has Mode 'Publisher': set it to Producer, Consumer or Both, or leave it out.
+]

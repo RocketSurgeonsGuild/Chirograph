@@ -17,6 +17,7 @@ public class DovetailJointTests(string targetFramework) : LoggerTest<TestRecord>
     [Test]
     [Arguments(Generator.Kiota)]
     [Arguments(Generator.Refitter)]
+    [Arguments(Generator.Corvus)]
     public async Task Should_Register_The_Client_Through_A_Joint(Generator generator)
     {
         await using var api = RocketsApi.Start();
@@ -160,6 +161,11 @@ internal static class DovetailApp
             var client = host.Services.GetRequiredService<IRocketsClient>();
             var rocket = await client.GetRocket(Guid.Parse("{{RocketsApi.RocketId}}"));
             Console.WriteLine($"{nameof(IRocketsClient)}: {rocket.Id} {rocket.SerialNumber}");
+            """,
+        Generator.Corvus => $$"""
+            var client = host.Services.GetRequiredService<IRocketsClientDefaultClient>();
+            var response = await client.GetRocketAsync(Guid.Parse("{{RocketsApi.RocketId}}"));
+            Console.WriteLine(response.TryGetOk(out var rocket) ? $"{nameof(IRocketsClientDefaultClient)}: {rocket.Id} {rocket.SerialNumber}" : $"{response.StatusCode}");
             """,
         _ => throw new ArgumentOutOfRangeException(nameof(generator), generator, null),
     };

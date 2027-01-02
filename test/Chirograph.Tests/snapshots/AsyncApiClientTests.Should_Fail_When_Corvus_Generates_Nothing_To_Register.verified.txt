@@ -1,0 +1,3 @@
+﻿[
+  CHIRO110: Corvus generated nothing to register for the AsyncApiClient 'RocketsEvents' from the AsyncAPI document 'events.json': check that the document is valid and has operations.
+]

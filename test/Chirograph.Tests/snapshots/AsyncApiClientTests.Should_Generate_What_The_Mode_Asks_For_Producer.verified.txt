@@ -1,0 +1,7 @@
+﻿[
+  RocketsEventsServiceCollectionExtensions.g.cs,
+  generated/PublishRocketLaunchedProducer.cs,
+  generated/PublishRocketLaunchedRocketLaunchedMessage.cs,
+  generated/ReceiveLaunchScheduledLaunchScheduledMessage.cs,
+  generated/RocketsEventsClients.g.cs
+]

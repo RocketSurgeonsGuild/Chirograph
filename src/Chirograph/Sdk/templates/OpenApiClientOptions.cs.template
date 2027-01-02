@@ -250,6 +250,15 @@ public sealed class __ClientName__Options
     public global::System.Func<global::System.IServiceProvider, global::Refit.RefitSettings?, global::Refit.RefitSettings?>? ConfigureRefitSettings { get; set; }
 
     //#endif
+    //#if Corvus
+    /// <summary>
+    ///     Changes or replaces the transport of the client's classes. It is given the transport that sends each request with the client's
+    ///     <c>HttpClient</c> and the authentication provider from the container (keyed <c>"__ClientName__"</c>, else unkeyed, else none).
+    ///     Without it, the classes use that transport.
+    /// </summary>
+    public global::System.Func<global::System.IServiceProvider, global::Corvus.Text.Json.OpenApi.IApiTransport, global::Corvus.Text.Json.OpenApi.IApiTransport>? ConfigureTransport { get; set; }
+
+    //#endif
     // what configuration got wrong while the options were filled; validation reports it
     internal global::System.Collections.Generic.List<string> ConfigurationErrors { get; } = new global::System.Collections.Generic.List<string>();
 }

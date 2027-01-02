@@ -7,7 +7,7 @@ internal static class BinaryLogExtensions
 {
     /// <summary>The clients the build generated, as the message Chirograph logs for each: <c>Generating the OpenAPI client …</c>.</summary>
     public static string[] GeneratedClients(this Build build) =>
-        [.. build.FindChildrenRecursive<Message>(z => z.Text.StartsWith("Generating the OpenAPI client ", StringComparison.Ordinal)).Select(z => z.Text)];
+        [.. build.FindChildrenRecursive<Message>(z => z.Text.StartsWith("Generating the OpenAPI client ", StringComparison.Ordinal) || z.Text.StartsWith("Generating the AsyncAPI client ", StringComparison.Ordinal)).Select(z => z.Text)];
 
     /// <summary>
     /// The client code Chirograph added to the compilation, relative to the folder of the project's clients (<c>…/openapi/</c>), sorted.

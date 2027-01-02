@@ -1,0 +1,17 @@
+﻿{
+  PackageDownload: {
+    Corvus.Json.Cli: {
+      Api: AsyncApi,
+      Arguments: asyncapi-generate "{Document}" --rootNamespace {Namespace} --outputPath "{GeneratedDirectory}" --mode {Mode} --force,
+      PackageId: Corvus.Json.Cli,
+      Tool: Corvus.Json.Cli.dll,
+      Version: [{pin: Corvus.Json.Cli}]
+    }
+  },
+  PackageReference: {
+    Corvus.Text.Json.AsyncApi: {
+      IsImplicitlyDefined: true,
+      Version: {pin: Corvus.Text.Json.AsyncApi}
+    }
+  }
+}

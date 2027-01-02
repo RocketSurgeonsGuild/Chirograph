@@ -1,9 +1,13 @@
 ﻿{
   Clients:KiotaClient: {
+    Api: OpenApi,
+    ApiName: OpenAPI,
     ClientName: KiotaClient,
     ClientNameIsValid: True,
+    DeclaredGenerator: Kiota,
     File: obj/Debug/{TargetFramework}/openapi/KiotaClient/KiotaClient.schema.json,
     Generator: Kiota,
+    ItemName: OpenApiClient,
     Kind: File,
     Namespace: Throwaway.Clients,
     OptionalParameters: false,
@@ -11,10 +15,14 @@
     _ChirographOpenApiClientSchema: true
   },
   Clients:RefitterClient: {
+    Api: OpenApi,
+    ApiName: OpenAPI,
     ClientName: RefitterClient,
     ClientNameIsValid: True,
+    DeclaredGenerator: Refitter,
     File: obj/Debug/{TargetFramework}/openapi/RefitterClient/RefitterClient.schema.json,
     Generator: Refitter,
+    ItemName: OpenApiClient,
     Kind: File,
     Namespace: Throwaway.Clients,
     OptionalParameters: false,

@@ -10,6 +10,9 @@ public enum Generator
 
     /// <summary>Refitter: a Refit interface, <c>IRocketsClient</c>.</summary>
     Refitter,
+
+    /// <summary>Corvus: a client class and its interface for each tag, <c>IRocketsClientDefaultClient</c> for a document without tags.</summary>
+    Corvus,
 }
 
 /// <summary>
@@ -106,8 +109,23 @@ internal static class RocketsApp
     /// The application: it registers the client, resolves it and writes the rocket it gets. The client is in
     /// <paramref name="namespace" />.
     /// </summary>
-    public static string Program(Generator generator, string @namespace = "Throwaway.Clients") => generator switch
+    public static string Program(Generator generator, string @namespace = "Throwaway.Clients", string corvusTag = "Default") => generator switch
     {
+        // Corvus's clients are an interface for each tag of the document (Default for none), with a method per operation that
+        // answers every response the document declares
+        Generator.Corvus => Program(
+            $"IRocketsClient{corvusTag}Client",
+            "Rocket(client.GetRocketAsync(id))",
+            @namespace,
+            $$"""
+
+            static async System.Threading.Tasks.Task<{{@namespace}}.Models.Rocket> Rocket(System.Threading.Tasks.ValueTask<GetRocketResponse> call)
+            {
+                var response = await call;
+                return response.TryGetOk(out var rocket) ? rocket : throw new InvalidOperationException($"The API answered {response.StatusCode}.");
+            }
+            """
+        ),
         // Kiota's client is the class RocketsClient, with a request builder per path
         Generator.Kiota => Program("RocketsClient", "client.Rockets[id].GetAsync()", @namespace),
         // Refitter's client is the Refit interface IRocketsClient, with a method per operation
@@ -125,7 +143,7 @@ internal static class RocketsApp
            .TrimEnd()
            + "\n}\ncatch (Exception e)\n{\n    Console.WriteLine($\"{e.GetType().FullName}: {e.Message}\");\n}\n";
 
-    private static string Program(string clientType, string getRocket, string @namespace) => $$"""
+    private static string Program(string clientType, string getRocket, string @namespace, string more = "") => $$"""
         using System;
         using Microsoft.Extensions.DependencyInjection;
         using Microsoft.Extensions.Hosting;
@@ -140,5 +158,6 @@ internal static class RocketsApp
         var id = Guid.Parse("{{RocketsApi.RocketId}}");
         var rocket = await {{getRocket}};
         Console.WriteLine($"{nameof({{clientType}})}: {rocket!.Id} {rocket.SerialNumber}");
+        {{more}}
         """;
 }

@@ -1,9 +1,9 @@
 ---
 title: Diagnostics
-description: Every error and warning Chirograph raises, CHIRO100 to CHIRO109, with the message, the cause and the fix.
+description: Every error and warning Chirograph raises, CHIRO100 to CHIRO112, with the message, the cause and the fix.
 tags: [msbuild]
 sidebar:
-    order: 3
+    order: 4
 ---
 
 Each diagnostic links here from the build output: an IDE shows the code as a link to its heading below. A release of Chirograph links
@@ -14,7 +14,7 @@ from LaunchPad's preview (`LPSDK0100` is `CHIRO100`); see [Migrating from Launch
 
 | Code                    | Severity | Meaning                                                                     |
 | ----------------------- | -------- | --------------------------------------------------------------------------- |
-| [`CHIRO100`](#chiro100) | error    | `Generator` is missing or is not `Kiota` or `Refitter`.                     |
+| [`CHIRO100`](#chiro100) | error    | `Generator` is missing or is not `Kiota`, `Refitter` or `Corvus`.           |
 | [`CHIRO101`](#chiro101) | error    | `ClientName` is missing or is not a C# identifier.                          |
 | [`CHIRO102`](#chiro102) | error    | The document file does not exist.                                           |
 | [`CHIRO103`](#chiro103) | error    | The server project wrote several documents, or none matched `DocumentName`. |
@@ -24,13 +24,17 @@ from LaunchPad's preview (`LPSDK0100` is `CHIRO100`); see [Migrating from Launch
 | [`CHIRO107`](#chiro107) | error    | The generator exited with an error. Its output is included.                 |
 | [`CHIRO108`](#chiro108) | error    | Two clients have the same `ClientName`.                                     |
 | [`CHIRO109`](#chiro109) | error    | `Authentication` lists a value Chirograph doesn't know.                     |
+| [`CHIRO110`](#chiro110) | error    | Corvus generated nothing that `Add<ClientName>()` could register.           |
+| [`CHIRO111`](#chiro111) | error    | An `AsyncApiClient` names a project.                                        |
+| [`CHIRO112`](#chiro112) | error    | `Mode` is not `Producer`, `Consumer` or `Both`.                             |
 
 ## CHIRO100
 
-> The OpenApiClient 'openapi/rockets.json' has Generator 'NSwag': set it to Kiota or Refitter.
+> The OpenApiClient 'openapi/rockets.json' has Generator 'NSwag': set it to Kiota, Refitter or Corvus.
 
-The item's `Generator` is empty, or names a generator Chirograph doesn't run. The comparison is case-sensitive. Set it to `Kiota` or
-`Refitter`; see [Generators](../../concepts/generators/) to choose.
+The item's `Generator` is empty, or names a generator Chirograph doesn't run. The comparison is case-sensitive. Set it to `Kiota`,
+`Refitter` or `Corvus`; see [Generators](../../concepts/generators/) to choose. An `AsyncApiClient` needs no `Generator`: Corvus is the
+only one, and another value is this error too.
 
 ## CHIRO101
 
@@ -90,9 +94,9 @@ an `Options` value the generator doesn't accept. Run the generator by hand on th
 
 ## CHIRO108
 
-> The OpenApiClient items 'openapi/rockets.json, openapi/rockets-v2.json' have the same ClientName 'RocketsClient': give each client a name of its own.
+> The client items 'openapi/rockets.json, openapi/rockets-v2.json' have the same ClientName 'RocketsClient': give each client a name of its own.
 
-Two `OpenApiClient` items in one project have the same `ClientName`. They would be generated into the same folder, with the same
+Two `OpenApiClient` or `AsyncApiClient` items in one project have the same `ClientName`. They would be generated into the same folder, with the same
 types and the same `Add<ClientName>()`, so the build stops before it generates either. Give each client its own `ClientName`; two
 clients can still be generated from the same document.
 
@@ -105,3 +109,27 @@ allows `PrivateKeyJwt` too) and `Azure` (the four Azure methods). The
 comparison ignores case. `None`, `ApiKey`, `Bearer` and `Basic` need no package and are always available, so they don't go in the
 metadata: configuration chooses among them with `Clients:<ClientName>:Authentication`. Remove the unknown values; see
 [Authentication](../openapiclient/#metadata).
+
+## CHIRO110
+
+> Corvus generated nothing to register for the OpenApiClient 'RocketsClient' from the OpenAPI document 'openapi/rockets.json': check that the document is valid and has operations.
+
+Corvus ran without an error and wrote no client class, so `Add<ClientName>()` would register nothing. Corvus takes a file that isn't
+an OpenAPI document, or a document without operations, without a word. For an `AsyncApiClient` the same happens for a document
+without operations, and for `Mode="Consumer"` with Corvus 5.8.20, which writes the handler interfaces of a consumer but not the
+consumer: use `Both` until a later version writes it.
+
+## CHIRO111
+
+> The AsyncApiClient 'RocketEvents' names the project '../Server/Server.csproj': an AsyncAPI document comes from a file or a URL.
+
+The `Include` of an `AsyncApiClient` is a project. An ASP.NET Core project writes its OpenAPI documents when it builds, which is what
+an `OpenApiClient` reads from a server project, but nothing does the same for AsyncAPI. Point the item at the document: a file the
+server's build or its tests write, or the URL the running server serves it at, with a
+[document cache](../../concepts/document-cache/).
+
+## CHIRO112
+
+> The AsyncApiClient 'RocketEvents' has Mode 'Subscriber': set it to Producer, Consumer or Both, or leave it out.
+
+`Mode` chooses which side of each operation Corvus generates. The comparison ignores case, and no `Mode` is `Both`.

@@ -13,6 +13,21 @@ Chirograph.Build.Tasks.ExpandOpenApiClientTemplate.OutputFile.get -> string!
 Chirograph.Build.Tasks.ExpandOpenApiClientTemplate.OutputFile.set -> void
 Chirograph.Build.Tasks.ExpandOpenApiClientTemplate.Template.get -> string!
 Chirograph.Build.Tasks.ExpandOpenApiClientTemplate.Template.set -> void
+Chirograph.Build.Tasks.WriteCorvusClients
+Chirograph.Build.Tasks.WriteCorvusClients.Api.get -> string!
+Chirograph.Build.Tasks.WriteCorvusClients.Api.set -> void
+Chirograph.Build.Tasks.WriteCorvusClients.ChirographVersion.get -> string!
+Chirograph.Build.Tasks.WriteCorvusClients.ChirographVersion.set -> void
+Chirograph.Build.Tasks.WriteCorvusClients.ClientName.get -> string!
+Chirograph.Build.Tasks.WriteCorvusClients.ClientName.set -> void
+Chirograph.Build.Tasks.WriteCorvusClients.Clients.get -> Microsoft.Build.Framework.ITaskItem![]!
+Chirograph.Build.Tasks.WriteCorvusClients.GeneratedDirectory.get -> string!
+Chirograph.Build.Tasks.WriteCorvusClients.GeneratedDirectory.set -> void
+Chirograph.Build.Tasks.WriteCorvusClients.Namespace.get -> string!
+Chirograph.Build.Tasks.WriteCorvusClients.Namespace.set -> void
+Chirograph.Build.Tasks.WriteCorvusClients.OutputFile.get -> string!
+Chirograph.Build.Tasks.WriteCorvusClients.OutputFile.set -> void
+Chirograph.Build.Tasks.WriteCorvusClients.WriteCorvusClients() -> void
 Chirograph.Build.Tasks.WriteOpenApiClientSchema
 Chirograph.Build.Tasks.WriteOpenApiClientSchema.Authentication.get -> string!
 Chirograph.Build.Tasks.WriteOpenApiClientSchema.Authentication.set -> void
@@ -32,4 +47,5 @@ Chirograph.Build.Tasks.WriteOpenApiClientSchema.ServiceDiscovery.get -> bool
 Chirograph.Build.Tasks.WriteOpenApiClientSchema.ServiceDiscovery.set -> void
 Chirograph.Build.Tasks.WriteOpenApiClientSchema.WriteOpenApiClientSchema() -> void
 override Chirograph.Build.Tasks.ExpandOpenApiClientTemplate.Execute() -> bool
+override Chirograph.Build.Tasks.WriteCorvusClients.Execute() -> bool
 override Chirograph.Build.Tasks.WriteOpenApiClientSchema.Execute() -> bool

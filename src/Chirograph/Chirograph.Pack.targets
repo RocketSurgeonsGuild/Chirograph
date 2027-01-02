@@ -1,8 +1,9 @@
 <Project>
   <!--
       Writes Sdk/Packages.props into the package, which Sdk/Sdk.props imports: ChirographVersion, the version of the SDK, and the versions
-      Directory.Packages.props pins for the two generator tools (Microsoft.OpenApi.Kiota and Refitter, downloaded with PackageDownload)
-      and the packages their clients need (Microsoft.Kiota.Bundle, Refit.HttpClientFactory and Microsoft.Extensions.Http,
+      Directory.Packages.props pins for the generator tools (Microsoft.OpenApi.Kiota, Refitter and Corvus.Json.Cli, downloaded with
+      PackageDownload) and the packages their code needs (Microsoft.Kiota.Bundle, Refit.HttpClientFactory,
+      Corvus.Text.Json.OpenApi.HttpTransport, Corvus.Text.Json.AsyncApi and Microsoft.Extensions.Http,
       Duende.AccessTokenManagement for the ClientCredentials authentication, and Azure.Identity for the Azure ones). The versions are only
       known when the SDK is packed, so the file is generated then rather than kept in the repository. A consumer can set any of them first
       to choose another.
@@ -16,7 +17,11 @@
       <_ChirographPinnedPackage Include="@(PackageVersion)" Condition="'%(Identity)' == 'Refitter'" Property="ChirographRefitterVersion" />
       <_ChirographPinnedPackage Include="@(PackageVersion)" Condition="'%(Identity)' == 'Microsoft.Kiota.Bundle'" Property="ChirographKiotaBundleVersion" />
       <_ChirographPinnedPackage Include="@(PackageVersion)" Condition="'%(Identity)' == 'Refit.HttpClientFactory'" Property="ChirographRefitVersion" />
+      <_ChirographPinnedPackage Include="@(PackageVersion)" Condition="'%(Identity)' == 'Corvus.Json.Cli'" Property="ChirographCorvusVersion" />
+      <_ChirographPinnedPackage Include="@(PackageVersion)" Condition="'%(Identity)' == 'Corvus.Text.Json.OpenApi.HttpTransport'" Property="ChirographCorvusOpenApiVersion" />
+      <_ChirographPinnedPackage Include="@(PackageVersion)" Condition="'%(Identity)' == 'Corvus.Text.Json.AsyncApi'" Property="ChirographCorvusAsyncApiVersion" />
       <_ChirographPinnedPackage Include="@(PackageVersion)" Condition="'%(Identity)' == 'Microsoft.Extensions.Http'" Property="ChirographMicrosoftExtensionsHttpVersion" />
+      <_ChirographPinnedPackage Include="@(PackageVersion)" Condition="'%(Identity)' == 'Microsoft.Extensions.DependencyInjection.Abstractions'" Property="ChirographMicrosoftExtensionsDependencyInjectionAbstractionsVersion" />
       <_ChirographPinnedPackage Include="@(PackageVersion)" Condition="'%(Identity)' == 'Duende.AccessTokenManagement'" Property="ChirographDuendeAccessTokenManagementVersion" />
       <_ChirographPinnedPackage Include="@(PackageVersion)" Condition="'%(Identity)' == 'Azure.Identity'" Property="ChirographAzureIdentityVersion" />
     </ItemGroup>
@@ -24,8 +29,8 @@
       <_ChirographPackagesProps>$(IntermediateOutputPath)Packages.props</_ChirographPackagesProps>
     </PropertyGroup>
     <Error
-      Condition="'@(_ChirographPinnedPackage->Count())' != '7'"
-      Text="Directory.Packages.props pins one version of each of Microsoft.OpenApi.Kiota, Refitter, Microsoft.Kiota.Bundle, Refit.HttpClientFactory, Microsoft.Extensions.Http, Duende.AccessTokenManagement and Azure.Identity, which $(PackageId) writes into Sdk/Packages.props: found @(_ChirographPinnedPackage)."
+      Condition="'@(_ChirographPinnedPackage->Count())' != '11'"
+      Text="Directory.Packages.props pins one version of each of Microsoft.OpenApi.Kiota, Refitter, Microsoft.Kiota.Bundle, Refit.HttpClientFactory, Corvus.Json.Cli, Corvus.Text.Json.OpenApi.HttpTransport, Corvus.Text.Json.AsyncApi, Microsoft.Extensions.Http, Microsoft.Extensions.DependencyInjection.Abstractions, Duende.AccessTokenManagement and Azure.Identity, which $(PackageId) writes into Sdk/Packages.props: found @(_ChirographPinnedPackage)."
     />
     <ItemGroup>
       <!-- %24 is $ and %27 is ': the file reads the consumer's properties, which must not be expanded here -->

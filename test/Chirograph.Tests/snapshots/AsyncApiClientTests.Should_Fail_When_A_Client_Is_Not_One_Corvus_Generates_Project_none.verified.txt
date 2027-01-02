@@ -1,0 +1,3 @@
+﻿[
+  CHIRO111: The AsyncApiClient 'RocketsEvents' names the project '../server/server.csproj': an AsyncAPI document comes from a file or a URL.
+]
